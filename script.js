@@ -113,6 +113,7 @@ async function fetchMovieData(movie) {
     if (merged.rewatch_count === undefined) merged.rewatch_count = 0;
     if (!merged.watch_date) merged.watch_date = "";
     if (!merged.watched_with) merged.watched_with = [];
+    if (merged.watch_location === undefined) merged.watch_location = 0;
 
     // If no API key is set, use placeholder data
     if (OMDB_API_KEY === 'YOUR_API_KEY_HERE') {
@@ -213,7 +214,13 @@ function fillSelect(id, items) {
 function renderSlider() {
     const track = document.getElementById('sliderTrack');
     const recent = [...allMovies]
-        .sort((a, b) => new Date(b.watch_date) - new Date(a.watch_date))
+        .sort((a, b) => {
+            const dateA = new Date(a.watch_date);
+            const dateB = new Date(b.watch_date);
+            const timeA = isNaN(dateA) ? 0 : dateA.getTime();
+            const timeB = isNaN(dateB) ? 0 : dateB.getTime();
+            return timeB - timeA;
+        })
         .slice(0, 8);
 
     track.innerHTML = recent.map(m => `
@@ -250,12 +257,12 @@ function renderMovies() {
 
     noResults.style.display = 'none';
 
-    // Group by watch year
+    // Group by release year
     const groups = {};
     filteredMovies.forEach(m => {
-        const watchYear = m.watch_date ? new Date(m.watch_date).getFullYear() : 'Unknown';
-        if (!groups[watchYear]) groups[watchYear] = [];
-        groups[watchYear].push(m);
+        const releaseYear = m.year && m.year !== 'N/A' ? m.year : 'Unknown';
+        if (!groups[releaseYear]) groups[releaseYear] = [];
+        groups[releaseYear].push(m);
     });
 
     // Sort year groups descending
@@ -284,7 +291,18 @@ function renderMovieRow(m, idx) {
     const moodTags = (m.mood_labels || []).map(mood => `<span class="mood-tag" data-mood="${mood}">${mood}</span>`).join('');
 
     const watchDate = m.watch_date ? formatDate(m.watch_date) : '';
-    const watchedWith = m.watched_with && m.watched_with.length > 0 ? m.watched_with.join(', ') : '';
+    
+    let watchedWith = '';
+    if (m.watched_with && m.watched_with.length > 0) {
+        if (m.watched_with.length === 1 && (m.watched_with[0] === 0 || m.watched_with[0] === '0')) {
+            watchedWith = 'Alone';
+        } else {
+            watchedWith = m.watched_with.join(', ');
+        }
+    }
+
+    const watchLocationIcon = m.watch_location === 1 ? '🍿' : '🏠';
+    const watchLocationText = m.watch_location === 1 ? 'Cinema Hall' : 'Home';
 
     return `
         <div class="movie-row" style="animation-delay: ${idx * 0.06}s">
@@ -314,13 +332,14 @@ function renderMovieRow(m, idx) {
                     </div>
                 </div>
 
-                ${moodTags || watchDate || watchedWith || m.rewatch_count ? `
+                ${moodTags || watchDate || watchedWith || m.rewatch_count !== undefined || m.watch_location !== undefined ? `
                 <div class="movie-personal">
                     ${moodTags}
-                    ${moodTags && (watchDate || watchedWith || m.rewatch_count) ? '<span class="personal-divider"></span>' : ''}
+                    ${moodTags && (watchDate || watchedWith || m.rewatch_count !== undefined || m.watch_location !== undefined) ? '<span class="personal-divider"></span>' : ''}
                     ${watchDate ? `<span class="personal-info"><span class="info-icon">📅</span> ${watchDate}</span>` : ''}
-                    ${m.rewatch_count ? `<span class="personal-info"><span class="info-icon">🔁</span> <strong>${m.rewatch_count}x</strong> rewatched</span>` : ''}
-                    ${watchedWith ? `<span class="personal-info"><span class="info-icon">👥</span> ${watchedWith}</span>` : ''}
+                    ${m.rewatch_count !== undefined ? `<span class="personal-info"><span class="info-icon">🔁</span> <strong>${m.rewatch_count}x</strong> rewatched</span>` : ''}
+                    ${watchedWith ? `<span class="personal-info"><span class="info-icon">${watchedWith === 'Alone' ? '👤' : '👥'}</span> ${watchedWith}</span>` : ''}
+                    ${m.watch_location !== undefined ? `<span class="personal-info"><span class="info-icon">${watchLocationIcon}</span> ${watchLocationText}</span>` : ''}
                 </div>
                 ` : ''}
 
@@ -339,7 +358,13 @@ function renderMovieRow(m, idx) {
 function sortMovies(criteria) {
     switch (criteria) {
         case 'recent':
-            filteredMovies.sort((a, b) => new Date(b.watch_date || 0) - new Date(a.watch_date || 0));
+            filteredMovies.sort((a, b) => {
+                const dateA = new Date(a.watch_date);
+                const dateB = new Date(b.watch_date);
+                const timeA = isNaN(dateA) ? 0 : dateA.getTime();
+                const timeB = isNaN(dateB) ? 0 : dateB.getTime();
+                return timeB - timeA;
+            });
             break;
         case 'imdb_desc':
             filteredMovies.sort((a, b) => parseFloat(b.imdb_rating || 0) - parseFloat(a.imdb_rating || 0));
@@ -500,7 +525,9 @@ function updateHoursCounter() {
 
 // ============ HELPERS ============
 function formatDate(dateStr) {
+    if (dateStr.toLowerCase() === "can't remember") return "Can't remember";
     const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
