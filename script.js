@@ -101,6 +101,19 @@ async function init() {
 async function fetchMovieData(movie) {
     const merged = { ...movie };
 
+    // Auto-generate imdb_link if missing
+    if (!merged.imdb_link && merged.imdb_id) {
+        merged.imdb_link = `https://www.imdb.com/title/${merged.imdb_id}/`;
+    }
+
+    // Default missing fields
+    if (merged.personal_rating === undefined) merged.personal_rating = 0;
+    if (!merged.mood_labels) merged.mood_labels = [];
+    if (!merged.comments) merged.comments = "";
+    if (merged.rewatch_count === undefined) merged.rewatch_count = 0;
+    if (!merged.watch_date) merged.watch_date = "";
+    if (!merged.watched_with) merged.watched_with = [];
+
     // If no API key is set, use placeholder data
     if (OMDB_API_KEY === 'YOUR_API_KEY_HERE') {
         // Sample runtimes for demo hours counter
@@ -110,9 +123,11 @@ async function fetchMovieData(movie) {
             'tt0816692': '169 min', 'tt0110912': '154 min', 'tt0167260': '201 min',
             'tt1375666': '148 min'
         };
+        const defaultName = movie.name || 'Unknown Movie';
         return {
             ...merged,
-            poster: 'https://via.placeholder.com/300x450/131620/565b73?text=' + encodeURIComponent(movie.name),
+            name: defaultName,
+            poster: 'https://via.placeholder.com/300x450/131620/565b73?text=' + encodeURIComponent(defaultName),
             genre: 'Drama, Thriller',
             language: 'English',
             country: 'United States',
@@ -130,6 +145,10 @@ async function fetchMovieData(movie) {
         const data = await res.json();
 
         if (data.Response === 'True') {
+            // If name is missing in json, use OMDb Title
+            if (!merged.name) {
+                merged.name = data.Title || 'Unknown Movie';
+            }
             merged.poster = data.Poster !== 'N/A' ? data.Poster : null;
             merged.genre = data.Genre || 'N/A';
             merged.language = data.Language || 'N/A';
@@ -141,12 +160,14 @@ async function fetchMovieData(movie) {
             merged.imdb_rating = data.imdbRating || 'N/A';
             merged.plot = data.Plot || '';
         } else {
+            if (!merged.name) merged.name = 'Unknown Movie';
             merged.poster = null;
             merged.imdb_rating = 'N/A';
             merged.genre = merged.language = merged.country = merged.year = merged.runtime = 'N/A';
         }
     } catch (err) {
-        console.warn(`OMDb fetch failed for ${movie.name}:`, err);
+        console.warn(`OMDb fetch failed for ${movie.imdb_id}:`, err);
+        if (!merged.name) merged.name = 'Unknown Movie';
         merged.poster = null;
         merged.imdb_rating = 'N/A';
         merged.genre = merged.language = merged.country = merged.year = merged.runtime = 'N/A';
