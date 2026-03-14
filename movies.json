@@ -181,7 +181,24 @@
     "watch_date": "2025-12-20",
     "watched_with": [
       "Shatabdi",
-      "Sala Ji"
+      "Shuvro"
+    ]
+  },
+  {
+    "id": 12,
+    "imdb_id": "tt30144839",
+    "personal_rating": 8.5,
+    "mood_labels": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "comments": "I am a big fan of Leonardo DiCaprio. His acting fasinated me. I will watch it again and again.",
+    "rewatch_count": 1,
+    "watch_date": "2025-12-20",
+    "watched_with": [
+      "Shampad",
+      "Aubhik"
     ]
   }
 ]
