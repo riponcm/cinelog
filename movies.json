@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "imdb_id": "tt0111161",
+    "name": "The Shawshank Redemption",
+    "imdb_link": "https://www.imdb.com/title/tt0111161/",
+    "personal_rating": 9.8,
+    "mood_labels": ["Inspiring", "Emotional", "Mind-Bending"],
+    "comments": "A masterpiece of hope and resilience. Every rewatch reveals something new. The ending is pure cinema perfection.",
+    "rewatch_count": 4,
+    "watch_date": "2024-12-15",
+    "watched_with": ["Saiful", "Nabil"]
+  },
+  {
+    "id": 2,
+    "imdb_id": "tt0068646",
+    "name": "The Godfather",
+    "imdb_link": "https://www.imdb.com/title/tt0068646/",
+    "personal_rating": 9.5,
+    "mood_labels": ["Intense", "Classic", "Dark"],
+    "comments": "The pinnacle of storytelling. Brando's performance is unmatched. A film that defines cinema itself.",
+    "rewatch_count": 3,
+    "watch_date": "2025-01-10",
+    "watched_with": ["Raihan"]
+  },
+  {
+    "id": 3,
+    "imdb_id": "tt0468569",
+    "name": "The Dark Knight",
+    "imdb_link": "https://www.imdb.com/title/tt0468569/",
+    "personal_rating": 9.6,
+    "mood_labels": ["Thrilling", "Dark", "Mind-Bending"],
+    "comments": "Heath Ledger's Joker is legendary. Nolan created the greatest superhero film ever made.",
+    "rewatch_count": 5,
+    "watch_date": "2025-01-22",
+    "watched_with": ["Saiful", "Tanvir"]
+  },
+  {
+    "id": 4,
+    "imdb_id": "tt0109830",
+    "name": "Forrest Gump",
+    "imdb_link": "https://www.imdb.com/title/tt0109830/",
+    "personal_rating": 9.2,
+    "mood_labels": ["Feel-Good", "Emotional", "Inspiring"],
+    "comments": "Life is indeed like a box of chocolates. Tom Hanks at his absolute best. Heartwarming and unforgettable.",
+    "rewatch_count": 2,
+    "watch_date": "2025-02-01",
+    "watched_with": ["Nabil", "Raihan"]
+  },
+  {
+    "id": 5,
+    "imdb_id": "tt0137523",
+    "name": "Fight Club",
+    "imdb_link": "https://www.imdb.com/title/tt0137523/",
+    "personal_rating": 9.0,
+    "mood_labels": ["Mind-Bending", "Dark", "Thrilling"],
+    "comments": "The first rule — you don't talk about it. Fincher's visual style and the twist ending are iconic.",
+    "rewatch_count": 3,
+    "watch_date": "2025-02-05",
+    "watched_with": ["Saiful"]
+  },
+  {
+    "id": 6,
+    "imdb_id": "tt0120737",
+    "name": "The Lord of the Rings: The Fellowship of the Ring",
+    "imdb_link": "https://www.imdb.com/title/tt0120737/",
+    "personal_rating": 9.7,
+    "mood_labels": ["Epic", "Inspiring", "Feel-Good"],
+    "comments": "The beginning of the greatest trilogy ever. Middle-earth feels real. Howard Shore's score is breathtaking.",
+    "rewatch_count": 4,
+    "watch_date": "2025-02-10",
+    "watched_with": ["Tanvir", "Nabil", "Saiful"]
+  },
+  {
+    "id": 7,
+    "imdb_id": "tt0816692",
+    "name": "Interstellar",
+    "imdb_link": "https://www.imdb.com/title/tt0816692/",
+    "personal_rating": 9.8,
+    "mood_labels": ["Mind-Bending", "Emotional", "Epic"],
+    "comments": "Nolan blends science and emotion perfectly. The docking scene and Hans Zimmer's organ score gave me chills.",
+    "rewatch_count": 6,
+    "watch_date": "2025-02-14",
+    "watched_with": ["Raihan", "Saiful"]
+  },
+  {
+    "id": 8,
+    "imdb_id": "tt0110912",
+    "name": "Pulp Fiction",
+    "imdb_link": "https://www.imdb.com/title/tt0110912/",
+    "personal_rating": 8.8,
+    "mood_labels": ["Dark", "Thrilling", "Classic"],
+    "comments": "Tarantino's nonlinear storytelling at its finest. Every scene is quotable. Pure cinematic cool.",
+    "rewatch_count": 2,
+    "watch_date": "2024-11-20",
+    "watched_with": ["Tanvir"]
+  },
+  {
+    "id": 9,
+    "imdb_id": "tt0167260",
+    "name": "The Lord of the Rings: The Return of the King",
+    "imdb_link": "https://www.imdb.com/title/tt0167260/",
+    "personal_rating": 9.7,
+    "mood_labels": ["Epic", "Emotional", "Inspiring"],
+    "comments": "The most satisfying conclusion to any trilogy. The charge of the Rohirrim is cinema's greatest moment.",
+    "rewatch_count": 4,
+    "watch_date": "2024-10-30",
+    "watched_with": ["Tanvir", "Nabil"]
+  },
+  {
+    "id": 10,
+    "imdb_id": "tt1375666",
+    "name": "Inception",
+    "imdb_link": "https://www.imdb.com/title/tt1375666/",
+    "personal_rating": 9.4,
+    "mood_labels": ["Mind-Bending", "Thrilling", "Epic"],
+    "comments": "Dreams within dreams. Nolan makes you question reality. The spinning top ending still haunts me.",
+    "rewatch_count": 3,
+    "watch_date": "2025-01-05",
+    "watched_with": ["Saiful", "Raihan"]
+  }
+]
