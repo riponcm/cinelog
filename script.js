@@ -275,82 +275,45 @@ function renderMovies() {
                 <div class="year-line"></div>
                 <span class="year-count">${groups[year].length} film${groups[year].length > 1 ? 's' : ''}</span>
             </div>
-            ${groups[year].map((m, idx) => renderMovieRow(m, idx)).join('')}
+            <div class="movie-grid">
+                ${groups[year].map((m, idx) => renderMovieCard(m, idx)).join('')}
+            </div>
         </div>
     `).join('');
 }
 
-function renderMovieRow(m, idx) {
-    const posterUrl = m.poster || `https://via.placeholder.com/80x140/131620/565b73?text=No+Poster`;
-    const genres = m.genre && m.genre !== 'N/A' ? m.genre.split(',').map(g => `<span class="meta-chip genre-chip">${g.trim()}</span>`).join('') : '';
-    const country = m.country && m.country !== 'N/A' ? `<span class="meta-chip country-chip">${m.country.split(',')[0].trim()}</span>` : '';
-    const language = m.language && m.language !== 'N/A' ? `<span class="meta-chip lang-chip">${m.language.split(',')[0].trim()}</span>` : '';
-    const yearChip = m.year && m.year !== 'N/A' ? `<span class="meta-chip year-chip">${m.year}</span>` : '';
-    const runtimeChip = m.runtime && m.runtime !== 'N/A' ? `<span class="meta-chip runtime-chip">${m.runtime}</span>` : '';
-
-    const moodTags = (m.mood_labels || []).map(mood => `<span class="mood-tag" data-mood="${mood}">${mood}</span>`).join('');
-
+function renderMovieCard(m, idx) {
+    const posterUrl = m.poster || `https://via.placeholder.com/152x228/0f1222/4e5570?text=No+Poster`;
     const watchDate = m.watch_date ? formatDate(m.watch_date) : '';
-    
-    let watchedWith = '';
-    if (m.watched_with && m.watched_with.length > 0) {
-        if (m.watched_with.length === 1 && (m.watched_with[0] === 0 || m.watched_with[0] === '0')) {
-            watchedWith = 'Alone';
-        } else {
-            watchedWith = m.watched_with.join(', ');
-        }
-    }
 
-    const watchLocationIcon = m.watch_location === 1 ? '🍿' : '🏠';
-    const watchLocationText = m.watch_location === 1 ? 'Cinema Hall' : 'Home';
+    const moodTags = (m.mood_labels || [])
+        .slice(0, 2)
+        .map(mood => `<span class="mood-tag-sm" data-mood="${mood}">${mood}</span>`)
+        .join('');
 
     return `
-        <div class="movie-row" style="animation-delay: ${idx * 0.06}s">
-            <div class="movie-poster-col">
+        <a class="movie-card" href="${m.imdb_link || '#'}" target="_blank" rel="noopener"
+           style="animation-delay: ${idx * 0.05}s" title="${m.name}">
+            <div class="movie-card-poster">
                 <img src="${posterUrl}" alt="${m.name}" loading="lazy"
-                     onerror="this.src='https://via.placeholder.com/80x140/131620/565b73?text=N/A'">
-            </div>
-            <div class="movie-details-col">
-                <div class="movie-top">
-                    <div class="movie-title-group">
-                        <h3 class="movie-title">
-                            <a href="${m.imdb_link}" target="_blank" rel="noopener">${m.name}</a>
-                        </h3>
-                        <div class="movie-meta-line">
-                            ${yearChip}${genres}${country}${language}${runtimeChip}
+                     onerror="this.src='https://via.placeholder.com/152x228/0f1222/4e5570?text=N/A'">
+                <div class="movie-card-overlay">
+                    <div class="movie-card-info">
+                        <h3 class="movie-card-title">${m.name}</h3>
+                        <div class="movie-card-ratings">
+                            <span class="card-rating imdb">★ ${m.imdb_rating}</span>
+                            <span class="card-rating mine">Me ${m.personal_rating}</span>
                         </div>
-                    </div>
-                    <div class="movie-ratings">
-                        <div class="rating-badge imdb">
-                            <span class="rating-source">IMDb</span>
-                            <span class="rating-value">${m.imdb_rating}</span>
-                        </div>
-                        <div class="rating-badge personal">
-                            <span class="rating-source">Mine</span>
-                            <span class="rating-value">${m.personal_rating}</span>
-                        </div>
+                        ${moodTags ? `<div class="movie-card-moods">${moodTags}</div>` : ''}
+                        ${watchDate ? `<div class="movie-card-date">${watchDate}</div>` : ''}
                     </div>
                 </div>
-
-                ${moodTags || watchDate || watchedWith || m.rewatch_count !== undefined || m.watch_location !== undefined ? `
-                <div class="movie-personal">
-                    ${moodTags}
-                    ${moodTags && (watchDate || watchedWith || m.rewatch_count !== undefined || m.watch_location !== undefined) ? '<span class="personal-divider"></span>' : ''}
-                    ${watchDate ? `<span class="personal-info"><span class="info-icon">📅</span> ${watchDate}</span>` : ''}
-                    ${m.rewatch_count !== undefined ? `<span class="personal-info"><span class="info-icon">🔁</span> <strong>${m.rewatch_count}x</strong> rewatched</span>` : ''}
-                    ${watchedWith ? `<span class="personal-info"><span class="info-icon">${watchedWith === 'Alone' ? '👤' : '👥'}</span> ${watchedWith}</span>` : ''}
-                    ${m.watch_location !== undefined ? `<span class="personal-info"><span class="info-icon">${watchLocationIcon}</span> ${watchLocationText}</span>` : ''}
-                </div>
-                ` : ''}
-
-                ${m.comments ? `
-                <div class="movie-comment">
-                    <span class="comment-icon">💬</span>
-                    <p class="comment-text">"${m.comments}"</p>
-                </div>
-                ` : ''}
             </div>
-        </div>
+            <div class="movie-card-footer">
+                <span class="movie-card-name">${m.name}</span>
+                <span class="movie-card-year-badge">${m.year || ''}</span>
+            </div>
+        </a>
     `;
 }
 
