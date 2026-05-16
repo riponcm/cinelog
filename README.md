@@ -82,9 +82,49 @@ Replace the key in `script.js`:
 const OMDB_KEY = 'your_key_here';
 ```
 
-### 3. Deploy
+### 3. Deploy (free)
 
-Push to GitHub and enable **Pages** (Settings → Pages → Deploy from branch `main`, folder `/`). Your watchlist is live at `https://username.github.io/cinelog`.
+CineLog is a static site — no server, no build step. Drop it on any of these platforms for free.
+
+<details>
+<summary><strong>GitHub Pages</strong></summary>
+
+1. Push the repo to GitHub
+2. Go to **Settings** → **Pages**
+3. Source: **Deploy from a branch** → select `main`, folder `/ (root)`
+4. Hit Save — the site is live at `https://username.github.io/cinelog` within a minute
+
+</details>
+
+<details>
+<summary><strong>Netlify</strong></summary>
+
+1. Go to [app.netlify.com](https://app.netlify.com/) and sign in with GitHub
+2. Click **Add new site** → **Import an existing project**
+3. Select the `cinelog` repository
+4. Leave the build settings blank (no build command, publish directory: `/`)
+5. Click **Deploy site**
+
+The site is live instantly with a Netlify subdomain. To use a custom domain, go to **Domain management** → **Add a custom domain** and follow the DNS instructions.
+
+Alternatively, drag-and-drop the entire project folder onto [app.netlify.com/drop](https://app.netlify.com/drop) for a one-click deploy without connecting a repo.
+
+</details>
+
+<details>
+<summary><strong>Vercel</strong></summary>
+
+1. Go to [vercel.com](https://vercel.com/) and sign in with GitHub
+2. Click **Add New** → **Project** → import the `cinelog` repository
+3. Framework Preset: select **Other**
+4. Leave the build and output settings empty
+5. Click **Deploy**
+
+The site is live at `https://cinelog-username.vercel.app`. Every push to `main` triggers an automatic redeploy.
+
+To use a custom domain, go to **Project Settings** → **Domains** and add your domain.
+
+</details>
 
 ---
 
