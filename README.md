@@ -182,7 +182,7 @@ The stats bar at the bottom of the page aggregates your entire library in real t
 
 ---
 
-## Customisation
+## Customization
 
 All colours are defined as CSS custom properties at the top of `style.css`. Swap out the palette in one place:
 
