@@ -268,21 +268,61 @@ function renderMovies() {
     // Sort year groups descending
     const sortedYears = Object.keys(groups).sort((a, b) => b - a);
 
-    container.innerHTML = sortedYears.map(year => `
+    container.innerHTML = sortedYears.map(year => {
+        const films = groups[year];
+        const limit = 4;
+        const hasMore = films.length > limit;
+        const visible = films.slice(0, limit);
+        const hidden = films.slice(limit);
+
+        return `
         <div class="year-group">
             <div class="year-header">
                 <span class="year-label">${year}</span>
                 <div class="year-line"></div>
-                <span class="year-count">${groups[year].length} film${groups[year].length > 1 ? 's' : ''}</span>
+                <span class="year-count">${films.length} film${films.length > 1 ? 's' : ''}</span>
             </div>
             <div class="movie-grid">
-                ${groups[year].map((m, idx) => renderMovieCard(m, idx)).join('')}
+                ${visible.map((m, idx) => renderMovieCard(m, idx)).join('')}
+                ${hidden.map((m, idx) => renderMovieCard(m, idx + limit, true)).join('')}
             </div>
+            ${hasMore ? `
+            <button class="show-more-btn" onclick="toggleYearGroup(this)" data-count="${hidden.length}">
+                <svg class="show-more-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="show-more-label">Show ${hidden.length} more film${hidden.length > 1 ? 's' : ''}</span>
+            </button>` : ''}
         </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
-function renderMovieCard(m, idx) {
+function toggleYearGroup(btn) {
+    const grid = btn.closest('.year-group').querySelector('.movie-grid');
+    const hiddenCards = grid.querySelectorAll('.hidden-card');
+    const isExpanded = btn.classList.contains('expanded');
+    const count = parseInt(btn.dataset.count);
+
+    if (!isExpanded) {
+        hiddenCards.forEach((card, i) => {
+            card.style.display = 'grid';
+            card.style.animationDelay = `${i * 0.06}s`;
+            card.classList.add('reveal');
+        });
+        btn.classList.add('expanded');
+        btn.querySelector('.show-more-label').textContent = 'Show less';
+    } else {
+        hiddenCards.forEach(card => {
+            card.style.display = 'none';
+            card.classList.remove('reveal');
+            card.style.animationDelay = '';
+        });
+        btn.classList.remove('expanded');
+        btn.querySelector('.show-more-label').textContent =
+            `Show ${count} more film${count > 1 ? 's' : ''}`;
+    }
+}
+
+function renderMovieCard(m, idx, isHidden = false) {
     const posterUrl = m.poster || `https://via.placeholder.com/110x165/0f1222/4e5570?text=No+Poster`;
     const watchDate = m.watch_date ? formatDate(m.watch_date) : '';
 
@@ -313,8 +353,8 @@ function renderMovieCard(m, idx) {
     const locationText = m.watch_location === 1 ? 'Cinema' : 'Home';
 
     return `
-        <a class="movie-card" href="${m.imdb_link || '#'}" target="_blank" rel="noopener"
-           style="animation-delay: ${idx * 0.05}s">
+        <a class="movie-card${isHidden ? ' hidden-card' : ''}" href="${m.imdb_link || '#'}" target="_blank" rel="noopener"
+           style="${isHidden ? 'display:none;' : `animation-delay: ${idx * 0.05}s`}">
             <div class="movie-card-poster">
                 <img src="${posterUrl}" alt="${m.name}" loading="lazy"
                      onerror="this.src='https://via.placeholder.com/110x165/0f1222/4e5570?text=N/A'">

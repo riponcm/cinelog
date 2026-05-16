@@ -791,6 +791,49 @@ body {
     letter-spacing: 0.02em;
 }
 
+/* ---- Show More Button ---- */
+.show-more-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px 24px;
+    background: rgba(196, 148, 58, 0.04);
+    border: 1px dashed rgba(196, 148, 58, 0.2);
+    border-radius: var(--radius-lg);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.show-more-btn:hover {
+    background: rgba(196, 148, 58, 0.08);
+    border-color: rgba(196, 148, 58, 0.35);
+    color: var(--accent-gold);
+}
+
+.show-more-chevron {
+    transition: transform var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.show-more-btn.expanded .show-more-chevron {
+    transform: rotate(180deg);
+}
+
+/* Revealed hidden cards */
+.movie-card.hidden-card { display: none; }
+
+.movie-card.reveal {
+    animation: fadeUp 0.45s ease-out both;
+}
+
 /* ---- Meta Chips (muted/monochrome premium) ---- */
 .meta-chip {
     display: inline-flex; align-items: center; gap: 3px;
