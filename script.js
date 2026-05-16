@@ -283,35 +283,68 @@ function renderMovies() {
 }
 
 function renderMovieCard(m, idx) {
-    const posterUrl = m.poster || `https://via.placeholder.com/152x228/0f1222/4e5570?text=No+Poster`;
+    const posterUrl = m.poster || `https://via.placeholder.com/110x165/0f1222/4e5570?text=No+Poster`;
     const watchDate = m.watch_date ? formatDate(m.watch_date) : '';
 
+    const genres = m.genre && m.genre !== 'N/A'
+        ? m.genre.split(',').slice(0, 3).map(g => `<span class="meta-chip genre-chip">${g.trim()}</span>`).join('')
+        : '';
+    const country = m.country && m.country !== 'N/A'
+        ? `<span class="meta-chip country-chip">${m.country.split(',')[0].trim()}</span>` : '';
+    const language = m.language && m.language !== 'N/A'
+        ? `<span class="meta-chip lang-chip">${m.language.split(',')[0].trim()}</span>` : '';
+    const runtimeChip = m.runtime && m.runtime !== 'N/A'
+        ? `<span class="meta-chip runtime-chip">${m.runtime}</span>` : '';
+
     const moodTags = (m.mood_labels || [])
-        .slice(0, 2)
         .map(mood => `<span class="mood-tag-sm" data-mood="${mood}">${mood}</span>`)
         .join('');
 
+    let watchedWith = '';
+    if (m.watched_with && m.watched_with.length > 0) {
+        if (m.watched_with.length === 1 && (m.watched_with[0] === 0 || m.watched_with[0] === '0')) {
+            watchedWith = 'Alone';
+        } else {
+            watchedWith = m.watched_with.join(', ');
+        }
+    }
+
+    const locationIcon = m.watch_location === 1 ? '🍿' : '🏠';
+    const locationText = m.watch_location === 1 ? 'Cinema' : 'Home';
+
     return `
         <a class="movie-card" href="${m.imdb_link || '#'}" target="_blank" rel="noopener"
-           style="animation-delay: ${idx * 0.05}s" title="${m.name}">
+           style="animation-delay: ${idx * 0.05}s">
             <div class="movie-card-poster">
                 <img src="${posterUrl}" alt="${m.name}" loading="lazy"
-                     onerror="this.src='https://via.placeholder.com/152x228/0f1222/4e5570?text=N/A'">
-                <div class="movie-card-overlay">
-                    <div class="movie-card-info">
-                        <h3 class="movie-card-title">${m.name}</h3>
-                        <div class="movie-card-ratings">
-                            <span class="card-rating imdb">★ ${m.imdb_rating}</span>
-                            <span class="card-rating mine">Me ${m.personal_rating}</span>
-                        </div>
-                        ${moodTags ? `<div class="movie-card-moods">${moodTags}</div>` : ''}
-                        ${watchDate ? `<div class="movie-card-date">${watchDate}</div>` : ''}
+                     onerror="this.src='https://via.placeholder.com/110x165/0f1222/4e5570?text=N/A'">
+            </div>
+            <div class="movie-card-body">
+                <div class="movie-card-top">
+                    <h3 class="movie-card-title">${m.name}</h3>
+                    <div class="movie-card-ratings">
+                        <span class="card-rating imdb">★ ${m.imdb_rating}</span>
+                        <span class="card-rating mine">Me ${m.personal_rating}</span>
                     </div>
                 </div>
-            </div>
-            <div class="movie-card-footer">
-                <span class="movie-card-name">${m.name}</span>
-                <span class="movie-card-year-badge">${m.year || ''}</span>
+
+                ${genres || country || language || runtimeChip ? `
+                <div class="movie-card-chips">
+                    ${genres}${country}${language}${runtimeChip}
+                </div>` : ''}
+
+                ${moodTags ? `<div class="movie-card-moods">${moodTags}</div>` : ''}
+
+                ${watchDate || watchedWith || m.rewatch_count ? `
+                <div class="movie-card-meta">
+                    ${watchDate ? `<span class="movie-card-meta-item">📅 ${watchDate}</span>` : ''}
+                    ${m.rewatch_count ? `<span class="movie-card-meta-item">🔁 ${m.rewatch_count}x</span>` : ''}
+                    ${watchedWith ? `<span class="movie-card-meta-item">${watchedWith === 'Alone' ? '👤' : '👥'} ${watchedWith}</span>` : ''}
+                    <span class="movie-card-meta-item">${locationIcon} ${locationText}</span>
+                </div>` : ''}
+
+                ${m.comments ? `
+                <div class="movie-card-comment">"${m.comments}"</div>` : ''}
             </div>
         </a>
     `;
