@@ -1,122 +1,170 @@
-# 🎬 CineLog — Personal Movie Watchlist
+<div align="center">
+  <img src="demo/header.svg" alt="CineLog" width="100%"/>
+</div>
 
-A beautiful, cinematic dark-themed movie watchlist website. Add movies to a simple JSON file, push to GitHub, and your collection auto-updates on GitHub Pages.
+<div align="center">
 
-![CineLog](https://img.shields.io/badge/CineLog-Movie_Watchlist-f0a030?style=for-the-badge)
+[![License: MIT](https://img.shields.io/badge/License-MIT-c4943a?style=flat-square)](LICENSE)
+[![Powered by OMDb](https://img.shields.io/badge/API-OMDb-4a6fa5?style=flat-square)](https://www.omdbapi.com/)
+[![Vanilla JS](https://img.shields.io/badge/Stack-Vanilla%20JS-0f1222?style=flat-square&logo=javascript&logoColor=f7df1e)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Static Site](https://img.shields.io/badge/Hosting-Static-2d6a4f?style=flat-square)](https://github.com/riponcm/cinelog)
 
-## ✨ Features
+**A personal, self-hosted film journal built with pure HTML, CSS, and JavaScript.**  
+No framework. No build step. No database. Just a JSON file and your taste in cinema.
 
-- **Auto-fetch movie data** from OMDb API (poster, genre, rating, language, country, runtime, director, cast)
-- **Film strip photo memories** — parallax scrolling filmstrip with your personal movie-watching photos
-- **Total watch time counter** — header shows total hours & minutes spent watching (including rewatches)
-- **Personal entries** — your rating, mood labels, comments, rewatch count, watch date, watched-with
-- **Recently added slider** — hero section showcasing latest films
-- **Search** — find movies by name, genre, director, actor, or your comments
-- **Sort** — by IMDb rating, personal rating, year, name, or watch date
-- **Filter** — by genre, country, and release year
-- **Stats dashboard** — total films, average ratings, rewatches, genres explored
-- **Responsive design** — works on desktop, tablet, and mobile
-- **Dark cinematic theme** — ambient glow effects, smooth animations
-
-## 🚀 Quick Setup
-
-### 1. Get a Free OMDb API Key
-- Go to [https://www.omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx)
-- Select **FREE** tier (1,000 requests/day — more than enough)
-- Check your email and activate the key
-
-### 2. Add Your API Key
-Open `script.js` and replace line 6:
-```js
-const OMDB_API_KEY = 'YOUR_API_KEY_HERE';  // Replace with your key
-```
-
-### 3. Add Your Movies
-Edit `movies.json` — each movie entry looks like this:
-```json
-{
-    "id": 1,
-    "imdb_id": "tt0111161",
-    "name": "The Shawshank Redemption",
-    "imdb_link": "https://www.imdb.com/title/tt0111161/",
-    "personal_rating": 9.8,
-    "mood_labels": ["Inspiring", "Emotional", "Mind-Bending"],
-    "comments": "A masterpiece of hope and resilience.",
-    "rewatch_count": 4,
-    "watch_date": "2024-12-15",
-    "watched_with": ["Saiful", "Nabil"]
-}
-```
-
-**How to find the IMDb ID:**
-- Go to any movie on IMDb
-- The URL looks like: `https://www.imdb.com/title/tt0111161/`
-- The `tt0111161` part is the IMDb ID
-
-### 4. Deploy to GitHub Pages
-1. Push the repo to GitHub
-2. Go to **Settings → Pages**
-3. Source: **Deploy from a branch**
-4. Branch: `main`, folder: `/ (root)`
-5. Your site will be live at `https://yourusername.github.io/cinelog/`
-
-## 📁 File Structure
-
-```
-cinelog/
-├── index.html      → Main HTML page
-├── style.css       → Dark cinematic theme styles
-├── script.js       → App logic, OMDb API, search/sort/filter
-├── movies.json     → Your movie collection data
-└── README.md       → This file
-```
-
-## 🎨 Available Mood Labels
-
-Use any of these pre-styled mood labels in your `mood_labels` array:
-
-| Label | Color |
-|-------|-------|
-| Inspiring | Gold |
-| Emotional | Pink |
-| Mind-Bending | Purple |
-| Thrilling | Orange |
-| Dark | Steel |
-| Classic | Warm Gold |
-| Feel-Good | Green |
-| Epic | Blue |
-| Intense | Red |
-
-You can also add custom labels — they'll display with a default style.
-
-## 📝 Daily Workflow
-
-```bash
-# 1. Edit movies.json — add your new movie entry
-# 2. Commit and push
-git add movies.json
-git commit -m "Add: Movie Name"
-git push
-# 3. GitHub Pages auto-deploys in ~1 minute
-```
-
-## 🛠 Customization
-
-- **Colors**: Edit CSS variables in `:root` section of `style.css`
-- **Fonts**: Change Google Fonts imports in `index.html`
-- **Footer**: Update your name and GitHub repo link in `index.html`
-- **Memory Photos**: Edit the `memoryPhotos` array in `script.js` — add URLs to your personal photos with captions
-  ```js
-  const memoryPhotos = [
-      { url: 'https://your-photo-link.jpg', caption: 'Movie night with friends' },
-      { url: 'https://another-photo.jpg', caption: 'Cinema trip 2025' }
-  ];
-  ```
-
-## 📄 License
-
-Personal project. Feel free to fork and customize for your own use.
+</div>
 
 ---
 
-**Designed & Built by Ripon**
+## What It Does
+
+CineLog turns a plain `movies.json` file into a polished, filterable watchlist. You supply only the personal data — your rating, your notes, who you watched it with. The app fetches everything else (poster, genre, runtime, IMDb score) automatically from the OMDb API at runtime.
+
+<br/>
+
+<div align="center">
+  <img src="demo/01-hero.jpg" alt="Hero section" width="100%"/>
+</div>
+
+---
+
+## Features
+
+- **Zero maintenance** — add a movie by appending one JSON object with its IMDb ID
+- **Auto metadata** — poster, title, genre, country, runtime, and IMDb rating fetched live from OMDb
+- **Per-year grouping** — films organised by release year, newest first
+- **Show more / Show less** — years with more than 4 films collapse gracefully; expand with a single click
+- **Filter and sort** — filter by mood tag, sort by personal rating, IMDb score, or watch date
+- **Stats bar** — live counters for total films, hours watched, and unique directors
+- **Fully responsive** — works cleanly at any screen width down to 375 px
+- **No cookies, no tracking, no dependencies** — ships as a single folder of static files
+
+<br/>
+
+<div align="center">
+  <img src="demo/02-listing.jpg" alt="Movie listing" width="100%"/>
+</div>
+
+---
+
+## Tech Stack
+
+| Concern | Solution |
+|---|---|
+| Markup | Semantic HTML5 |
+| Styling | Custom CSS with design tokens (`--accent-gold`, `--bg-deep`, etc.) |
+| Logic | Vanilla JavaScript (ES2020+) |
+| Movie data | [OMDb API](https://www.omdbapi.com/) — free tier, key in `script.js` |
+| Personal data | `movies.json` — the only file you need to edit |
+| Hosting | Any static host (GitHub Pages, Netlify, Vercel, a plain file server) |
+
+---
+
+## Getting Started
+
+### 1. Clone and serve
+
+```bash
+git clone https://github.com/riponcm/cinelog.git
+cd cinelog
+npx serve .          # or: python3 -m http.server 3456
+```
+
+Open `http://localhost:3000` (or whichever port `serve` picks).
+
+### 2. Get a free OMDb API key
+
+Register at [omdbapi.com](https://www.omdbapi.com/apikey.aspx) — the free tier allows 1 000 requests per day, which is more than enough for a personal library.
+
+Replace the key in `script.js`:
+
+```js
+const OMDB_KEY = 'your_key_here';
+```
+
+### 3. Deploy
+
+Push to GitHub and enable **Pages** (Settings → Pages → Deploy from branch `main`, folder `/`). Your watchlist is live at `https://username.github.io/cinelog`.
+
+---
+
+## Adding a Film
+
+Open `movies.json` and append one object to the array:
+
+```json
+{
+  "id": 23,
+  "imdb_id": "tt0317248",
+  "personal_rating": 9.1,
+  "mood_labels": ["Emotional", "Inspiring", "Dark"],
+  "comments": "One of the most affecting films I have ever seen.",
+  "rewatch_count": 1,
+  "watch_date": "2025-03-10",
+  "watched_with": ["Nabil"],
+  "watch_location": 0
+}
+```
+
+That is all. Save the file, refresh the page. The poster, title, and all metadata load automatically.
+
+**Field reference:**
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | integer | Unique, sequential |
+| `imdb_id` | string | From the IMDb URL — e.g. `tt0317248` |
+| `personal_rating` | number | 0 – 10 |
+| `mood_labels` | string[] | Free-form tags shown as chips |
+| `comments` | string | Your personal note; displayed as a pull-quote |
+| `rewatch_count` | integer | Number of times watched after the first viewing |
+| `watch_date` | string | `YYYY-MM-DD` or any label |
+| `watched_with` | string[] | Names of people; use `[0]` for solo |
+| `watch_location` | integer | `0` = Home, `1` = Theatre |
+
+<br/>
+
+<div align="center">
+  <img src="demo/03-show-more.jpg" alt="Show more feature" width="100%"/>
+</div>
+
+---
+
+## Stats at a Glance
+
+The stats bar at the bottom of the page aggregates your entire library in real time — total films logged, total hours watched, and unique directors encountered.
+
+<br/>
+
+<div align="center">
+  <img src="demo/04-stats.jpg" alt="Stats bar" width="100%"/>
+</div>
+
+---
+
+## Customisation
+
+All colours are defined as CSS custom properties at the top of `style.css`. Swap out the palette in one place:
+
+```css
+:root {
+    --accent-gold:       #c4943a;   /* primary accent */
+    --bg-deep:           #06070d;   /* page background */
+    --bg-card:           #0f1222;   /* card background */
+    --gradient-hero:     linear-gradient(135deg, #c4943a 0%, #d06840 45%, #b85870 100%);
+}
+```
+
+---
+
+## Support This Project
+
+If CineLog saves you time or inspires your own film tracker, please consider leaving a star on the repository. It takes one second and means a great deal — it helps others discover the project and keeps the motivation to improve it alive.
+
+**[Star this repository on GitHub](https://github.com/riponcm/cinelog)**
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE). Use it, fork it, adapt it — credit appreciated but not required.

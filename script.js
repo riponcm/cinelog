@@ -221,27 +221,25 @@ function renderSlider() {
             const timeB = isNaN(dateB) ? 0 : dateB.getTime();
             return timeB - timeA;
         })
-        .slice(0, 8);
+        .slice(0, 10);
 
-    track.innerHTML = recent.map(m => `
-        <a class="slider-card" href="${m.imdb_link}" target="_blank" title="${m.name}">
-            <img src="${m.poster || `https://via.placeholder.com/200x280/131620/565b73?text=${encodeURIComponent(m.name)}`}" 
+    const cardHTML = m => `
+        <a class="ticker-card" href="${m.imdb_link}" target="_blank" title="${m.name}">
+            <img src="${m.poster || `https://via.placeholder.com/200x280/131620/565b73?text=${encodeURIComponent(m.name)}`}"
                  alt="${m.name}" loading="lazy"
                  onerror="this.src='https://via.placeholder.com/200x280/131620/565b73?text=${encodeURIComponent(m.name)}'">
-            <div class="slider-card-overlay">
-                <div class="slider-card-title">${m.name}</div>
-                <div class="slider-card-meta">★ ${m.imdb_rating} · ${m.year || ''}</div>
+            <div class="ticker-card-overlay">
+                <div class="ticker-card-title">${m.name}</div>
+                <div class="ticker-card-meta">★ ${m.imdb_rating} · ${m.year || ''}</div>
             </div>
-        </a>
-    `).join('');
+        </a>`;
 
-    // Slider navigation
-    document.getElementById('sliderPrev').addEventListener('click', () => {
-        track.scrollBy({ left: -220, behavior: 'smooth' });
-    });
-    document.getElementById('sliderNext').addEventListener('click', () => {
-        track.scrollBy({ left: 220, behavior: 'smooth' });
-    });
+    // Duplicate the set for seamless infinite loop
+    track.innerHTML = recent.map(cardHTML).join('') + recent.map(cardHTML).join('');
+
+    // Set animation speed based on card count
+    const speed = recent.length * 3;
+    track.style.setProperty('--ticker-speed', `${speed}s`);
 }
 
 // ============ RENDER MOVIES ============
@@ -349,7 +347,14 @@ function renderMovieCard(m, idx, isHidden = false) {
         }
     }
 
-    const locationIcon = m.watch_location === 1 ? '🍿' : '🏠';
+    const SVG = (path) => `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+    const iconCalendar  = SVG(`<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>`);
+    const iconRewatch   = SVG(`<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>`);
+    const iconUser      = SVG(`<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`);
+    const iconUsers     = SVG(`<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`);
+    const iconHome      = SVG(`<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`);
+    const iconCinema    = SVG(`<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>`);
+    const locationIcon = m.watch_location === 1 ? iconCinema : iconHome;
     const locationText = m.watch_location === 1 ? 'Cinema' : 'Home';
 
     return `
@@ -377,9 +382,9 @@ function renderMovieCard(m, idx, isHidden = false) {
 
                 ${watchDate || watchedWith || m.rewatch_count ? `
                 <div class="movie-card-meta">
-                    ${watchDate ? `<span class="movie-card-meta-item">📅 ${watchDate}</span>` : ''}
-                    ${m.rewatch_count ? `<span class="movie-card-meta-item">🔁 ${m.rewatch_count}x</span>` : ''}
-                    ${watchedWith ? `<span class="movie-card-meta-item">${watchedWith === 'Alone' ? '👤' : '👥'} ${watchedWith}</span>` : ''}
+                    ${watchDate ? `<span class="movie-card-meta-item">${iconCalendar} ${watchDate}</span>` : ''}
+                    ${m.rewatch_count ? `<span class="movie-card-meta-item">${iconRewatch} ${m.rewatch_count}x</span>` : ''}
+                    ${watchedWith ? `<span class="movie-card-meta-item">${watchedWith === 'Alone' ? iconUser : iconUsers} ${watchedWith}</span>` : ''}
                     <span class="movie-card-meta-item">${locationIcon} ${locationText}</span>
                 </div>` : ''}
 

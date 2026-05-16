@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;700&amp;display=swap');
+
+      .bg { fill: #06070d; }
+      .strip { opacity: 0; animation: fadeStrip 1.2s ease-out forwards; }
+      .strip:nth-child(1) { animation-delay: 0s; }
+      .strip:nth-child(2) { animation-delay: 0.08s; }
+      .strip:nth-child(3) { animation-delay: 0.16s; }
+      .strip:nth-child(4) { animation-delay: 0.24s; }
+      .strip:nth-child(5) { animation-delay: 0.32s; }
+      .strip:nth-child(6) { animation-delay: 0.40s; }
+      .strip:nth-child(7) { animation-delay: 0.48s; }
+      .strip:nth-child(8) { animation-delay: 0.56s; }
+
+      .title {
+        font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 72px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        fill: #ffffff;
+        opacity: 0;
+        animation: riseFade 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+      }
+      .cine { fill: #ffffff; }
+      .log  { fill: #c4943a; }
+
+      .tagline {
+        font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 17px;
+        font-weight: 300;
+        letter-spacing: 4px;
+        fill: #8a8fa8;
+        opacity: 0;
+        animation: riseFade 0.8s ease-out 1.05s forwards;
+      }
+
+      .divider {
+        opacity: 0;
+        animation: expandLine 0.6s ease-out 0.95s forwards;
+      }
+
+      .shimmer-box {
+        opacity: 0;
+        animation: shimmerPulse 3s ease-in-out 1.5s infinite;
+      }
+
+      @keyframes fadeStrip {
+        from { opacity: 0; transform: scaleY(0); }
+        to   { opacity: 1; transform: scaleY(1); }
+      }
+      @keyframes riseFade {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes expandLine {
+        from { opacity: 0; transform: scaleX(0); }
+        to   { opacity: 1; transform: scaleX(1); }
+      }
+      @keyframes shimmerPulse {
+        0%   { opacity: 0; }
+        30%  { opacity: 0.35; }
+        60%  { opacity: 0; }
+        100% { opacity: 0; }
+      }
+    </style>
+
+    <!-- Gold shimmer gradient -->
+    <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#c4943a" stop-opacity="0"/>
+      <stop offset="40%"  stop-color="#e8c46a" stop-opacity="1"/>
+      <stop offset="60%"  stop-color="#c4943a" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c4943a" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Film-grain noise filter -->
+    <filter id="noise" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noiseOut"/>
+      <feColorMatrix type="saturate" values="0" in="noiseOut" result="grayNoise"/>
+      <feBlend in="SourceGraphic" in2="grayNoise" mode="overlay" result="blend"/>
+      <feComposite in="blend" in2="SourceGraphic" operator="in"/>
+    </filter>
+
+    <!-- Vignette gradient -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="55%" stop-color="#06070d" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#06070d" stop-opacity="0.75"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Base background -->
+  <rect class="bg" width="1200" height="280"/>
+
+  <!-- Film strip holes — left -->
+  <g class="strip" style="transform-origin: 15px 140px;">
+    <rect x="0" y="0" width="30" height="280" fill="#0a0c18"/>
+    <rect x="6" y="20"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="58"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="96"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="134" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="172" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="210" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="6" y="248" width="18" height="22" rx="3" fill="#06070d"/>
+  </g>
+
+  <!-- Film strip holes — right -->
+  <g class="strip" style="transform-origin: 1185px 140px;">
+    <rect x="1170" y="0" width="30" height="280" fill="#0a0c18"/>
+    <rect x="1176" y="20"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="58"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="96"  width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="134" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="172" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="210" width="18" height="22" rx="3" fill="#06070d"/>
+    <rect x="1176" y="248" width="18" height="22" rx="3" fill="#06070d"/>
+  </g>
+
+  <!-- Top accent line -->
+  <rect class="divider" x="200" y="72" width="800" height="1" fill="url(#goldShimmer)" style="transform-origin: 600px 72px;"/>
+
+  <!-- Bottom accent line -->
+  <rect class="divider" x="200" y="207" width="800" height="1" fill="url(#goldShimmer)" style="transform-origin: 600px 207px;"/>
+
+  <!-- Title text -->
+  <text class="title" x="600" y="162" text-anchor="middle">
+    <tspan class="cine">Cine</tspan><tspan class="log">Log</tspan>
+  </text>
+
+  <!-- Shimmer overlay on title -->
+  <rect class="shimmer-box" x="340" y="95" width="520" height="80" rx="4" fill="url(#goldShimmer)"/>
+
+  <!-- Tagline -->
+  <text class="tagline" x="600" y="196" text-anchor="middle">PERSONAL FILM JOURNAL</text>
+
+  <!-- Vignette overlay -->
+  <rect width="1200" height="280" fill="url(#vignette)"/>
+</svg>
