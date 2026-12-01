@@ -4,18 +4,28 @@ import { describe, expect, it, vi } from 'vitest'
 import { makeMovie } from './test/factories'
 import App from './App'
 
-vi.mock('./services/movies', () => ({
-  loadMovies: () =>
-    Promise.resolve([
-      makeMovie({ name: 'Heat', genre: 'Crime, Drama', year: '1995', watch_date: '2024-01-01' }),
-      makeMovie({ name: 'Amélie', genre: 'Comedy', year: '2001', watch_date: '2024-05-01' }),
-    ]),
-}))
+const loadMovies = vi.hoisted(() => vi.fn())
+vi.mock('./services/movies', () => ({ loadMovies }))
+
+const sampleMovies = () =>
+  Promise.resolve([
+    makeMovie({ name: 'Heat', genre: 'Crime, Drama', year: '1995', watch_date: '2024-01-01' }),
+    makeMovie({ name: 'Amélie', genre: 'Comedy', year: '2001', watch_date: '2024-05-01' }),
+  ])
 
 const listedTitles = () => screen.queryAllByRole('heading', { level: 3 }).map((h) => h.textContent)
 
 describe('App', () => {
+  it('greets a first-time visitor with an empty watchlist', async () => {
+    loadMovies.mockResolvedValueOnce([])
+    render(<App />)
+    expect(await screen.findByRole('heading', { name: 'Your watchlist is empty' })).toBeInTheDocument()
+    expect(screen.getByText(/Films Watched/)).toHaveTextContent('0 Films Watched')
+    expect(screen.queryByText('Recently Added')).not.toBeInTheDocument()
+  })
+
   it('loads the collection and lets the user search and filter it', async () => {
+    loadMovies.mockImplementationOnce(sampleMovies)
     const user = userEvent.setup()
     render(<App />)
 

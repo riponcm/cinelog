@@ -22,7 +22,7 @@ export function Hero({ recentMovies }: { recentMovies: Movie[] }) {
         <Filmstrip movies={recentMovies} />
       </div>
 
-      <RecentTicker movies={recentMovies} />
+      {recentMovies.length > 0 && <RecentTicker movies={recentMovies} />}
     </section>
   )
 }

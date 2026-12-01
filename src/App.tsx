@@ -27,7 +27,7 @@ export default function App() {
         onFilterChange={setFilter}
         onSortChange={setSort}
       />
-      <MovieList key={listKey} movies={visibleMovies} />
+      <MovieList key={listKey} movies={visibleMovies} collectionEmpty={movies.length === 0} />
       <StatsBar stats={stats} />
       <Footer />
       <LoadingOverlay status={status} error={error} />

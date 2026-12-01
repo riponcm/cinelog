@@ -103,6 +103,16 @@ describe('Filmstrip', () => {
 })
 
 describe('Hero', () => {
+  it('hides "Recently Added" until something has been logged', () => {
+    render(<Hero recentMovies={[]} />)
+    expect(screen.queryByText('Recently Added')).not.toBeInTheDocument()
+  })
+
+  it('shows "Recently Added" once there are movies', () => {
+    render(<Hero recentMovies={[makeMovie({ name: 'Heat' })]} />)
+    expect(screen.getByRole('heading', { name: 'Recently Added' })).toBeInTheDocument()
+  })
+
   it('uses generic copy that fits any visitor', () => {
     render(<Hero recentMovies={[]} />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/My Watched\s*Movie List/)
