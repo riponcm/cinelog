@@ -13,7 +13,7 @@ import type { MovieFilters } from '../types/movie'
 const names = (list: { name: string }[]) => list.map((m) => m.name)
 
 describe('withDefaults', () => {
-  it('fills every missing personal field with its legacy default', () => {
+  it('fills every missing personal field with its default', () => {
     expect(withDefaults({ id: 1, imdb_id: 'tt0111161' })).toEqual({
       id: 1,
       imdb_id: 'tt0111161',

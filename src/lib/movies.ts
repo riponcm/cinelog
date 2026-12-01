@@ -1,7 +1,7 @@
 import type { Movie, MovieEntry, MovieEntryInput, MovieFilters, SortKey } from '../types/movie'
 import { isKnown, splitList, watchDateTime } from './format'
 
-/** Fill missing personal fields with the same defaults the legacy app used. */
+/** Fill missing personal fields with their defaults. */
 export function withDefaults(input: MovieEntryInput): MovieEntry {
   return {
     ...input,

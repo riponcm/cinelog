@@ -2,52 +2,52 @@
 
 /* ============================================
    CineLog — Deep Gold + Midnight Premium Theme
-   Design tokens ported from legacy/style.css :root
+   Design tokens — each becomes a Tailwind utility (bg-card, text-gold, …)
    ============================================ */
 
 @theme {
-  /* ---- Midnight backgrounds (legacy --bg-*) ---- */
-  --color-deep: #06070d;          /* --bg-deep */
-  --color-base: #0b0d18;          /* --bg-primary */
-  --color-card: #0f1222;          /* --bg-card */
-  --color-card-hover: #141828;    /* --bg-card-hover */
-  --color-elevated: #192038;      /* --bg-elevated */
-  --color-field: #121726;         /* --bg-input */
+  /* ---- Midnight backgrounds ---- */
+  --color-deep: #06070d;
+  --color-base: #0b0d18;
+  --color-card: #0f1222;
+  --color-card-hover: #141828;
+  --color-elevated: #192038;
+  --color-field: #121726;
 
-  /* ---- Text (legacy --text-*) ---- */
-  --color-ink: #e4e7f2;           /* --text-primary */
-  --color-ink-secondary: #7d89aa; /* --text-secondary */
-  --color-ink-muted: #4e5570;     /* --text-muted */
-  --color-ink-dim: #343a54;       /* --text-dim */
+  /* ---- Text ---- */
+  --color-ink: #e4e7f2;
+  --color-ink-secondary: #7d89aa;
+  --color-ink-muted: #4e5570;
+  --color-ink-dim: #343a54;
 
-  /* ---- Accents (legacy --accent-*) ---- */
+  /* ---- Accents ---- */
   --color-gold: #c4943a;
   --color-gold-light: #d8a84e;
   --color-rose: #b85870;
-  --color-steel: #6080c0;         /* --accent-slate */
+  --color-steel: #6080c0;
 
-  /* ---- Borders (legacy --border-*) ---- */
+  /* ---- Borders ---- */
   --color-line-subtle: rgba(255, 255, 255, 0.035);
   --color-line-light: rgba(255, 255, 255, 0.06);
   --color-line-medium: rgba(255, 255, 255, 0.09);
 
-  /* ---- Radius (legacy --radius-*) ---- */
+  /* ---- Radius ---- */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  /* ---- Fonts (legacy --font-*) ---- */
+  /* ---- Fonts ---- */
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Outfit', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* ---- Transitions ----
-     legacy --transition-fast   = 0.18s cubic-bezier(0.4, 0, 0.2, 1) → `transition`
-     legacy --transition-smooth = 0.35s cubic-bezier(0.4, 0, 0.2, 1) → `transition duration-350`
+     fast   (0.18s) → `transition`
+     smooth (0.35s) → `transition duration-350`
      Tailwind's default timing function is already cubic-bezier(0.4, 0, 0.2, 1). */
   --default-transition-duration: 180ms;
 
-  /* ---- Breakpoints (legacy is desktop-first: max-width 960px / 600px) ----
+  /* ---- Breakpoints (desktop-first: max-width 960px / 600px) ----
      Use with max-* variants: `max-tablet:` ≡ (max-width: 960px), `max-phone:` ≡ (max-width: 600px) */
   --breakpoint-tablet: 961px;
   --breakpoint-phone: 601px;
@@ -84,7 +84,7 @@
   }
 }
 
-/* ---- Gradients (legacy --gradient-*) ---- */
+/* ---- Gradients ---- */
 @utility bg-gradient-hero {
   background-image: linear-gradient(135deg, #c4943a 0%, #d06840 45%, #b85870 100%);
 }
@@ -93,7 +93,7 @@
   background-image: linear-gradient(90deg, var(--color-gold), var(--color-rose), transparent);
 }
 
-/* ---- Base (legacy "Reset & Base") ---- */
+/* ---- Base  ---- */
 @layer base {
   html {
     scroll-behavior: smooth;
