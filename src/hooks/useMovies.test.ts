@@ -1,0 +1,51 @@
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { makeMovie } from '../test/factories'
+import { useMovies } from './useMovies'
+
+describe('useMovies', () => {
+  it('starts loading, then exposes the movies and derived data', async () => {
+    const movies = [
+      makeMovie({ name: 'A', runtime: '90 min', genre: 'Drama', imdb_rating: '8.0', watch_date: '2024-01-01' }),
+      makeMovie({ name: 'B', runtime: '60 min', genre: 'Crime', imdb_rating: '9.0', watch_date: '2024-06-01' }),
+    ]
+    const { result } = renderHook(() => useMovies(() => Promise.resolve(movies)))
+
+    expect(result.current.status).toBe('loading')
+    expect(result.current.movies).toEqual([])
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.movies).toEqual(movies)
+    expect(result.current.stats).toMatchObject({ total: 2, avgImdb: '8.5', genreCount: 2 })
+    expect(result.current.watchTime).toEqual({ hours: 2, minutes: 30 })
+    expect(result.current.recentMovies.map((m) => m.name)).toEqual(['B', 'A'])
+    expect(result.current.options.genres).toEqual(['Crime', 'Drama'])
+  })
+
+  it('reports a load failure', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { result } = renderHook(() => useMovies(() => Promise.reject(new Error('boom'))))
+    await waitFor(() => expect(result.current.status).toBe('error'))
+    expect(result.current.error).toBe('boom')
+  })
+
+  it('ignores a result that arrives after unmount', async () => {
+    let resolve!: (movies: never[]) => void
+    const load = () => new Promise<never[]>((r) => (resolve = r))
+    const { result, unmount } = renderHook(() => useMovies(load))
+    unmount()
+    await act(async () => resolve([]))
+    expect(result.current.status).toBe('loading')
+  })
+})
+
+describe('useMovies loader', () => {
+  it('loads only once even if a new loader is passed on re-render', async () => {
+    const load = vi.fn(() => Promise.resolve([]))
+    const { result, rerender } = renderHook(() => useMovies(() => load()))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    rerender()
+    rerender()
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+})

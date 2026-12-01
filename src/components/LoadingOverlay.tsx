@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-
-export type LoadStatus = 'loading' | 'ready' | 'error'
+import type { LoadStatus } from '../types/movie'
 
 interface LoadingOverlayProps {
   status: LoadStatus

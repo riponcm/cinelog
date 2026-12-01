@@ -57,3 +57,5 @@ export interface MovieFilters {
   country: string
   year: string
 }
+
+export type LoadStatus = 'loading' | 'ready' | 'error'
