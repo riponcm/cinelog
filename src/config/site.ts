@@ -13,10 +13,12 @@ export interface MemoryPhoto {
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
 export const site = {
-  ownerName: 'Ripon',
   heroEyebrow: "— Ripon's Personal Movies and Series Collection",
   heroSubtitle: "A curated collection of films I've experienced — rated, reviewed, and remembered.",
-  repoUrl: 'https://github.com/riponcm/cinelog',
+  repoUrl: 'https://github.com/leafs2/filmlog-tdd',
+
+  /** FilmLog is based on this project — credited in the footer. */
+  credit: { name: 'CineLog', author: 'Ripon', url: 'https://github.com/riponcm/cinelog' },
 
   /** Photos in the hero filmstrip (files live in public/images/). */
   memoryPhotos: [

@@ -124,14 +124,14 @@
 
   <!-- Title text -->
   <text class="title" x="600" y="162" text-anchor="middle">
-    <tspan class="cine">Cine</tspan><tspan class="log">Log</tspan>
+    <tspan class="cine">Film</tspan><tspan class="log">Log</tspan>
   </text>
 
   <!-- Shimmer overlay on title -->
   <rect class="shimmer-box" x="340" y="95" width="520" height="80" rx="4" fill="url(#goldShimmer)"/>
 
   <!-- Tagline -->
-  <text class="tagline" x="600" y="196" text-anchor="middle">PERSONAL FILM JOURNAL</text>
+  <text class="tagline" x="600" y="196" text-anchor="middle">YOUR FILM JOURNAL</text>
 
   <!-- Vignette overlay -->
   <rect width="1200" height="280" fill="url(#vignette)"/>

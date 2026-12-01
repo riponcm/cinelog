@@ -42,6 +42,10 @@ describe('saveEntries / loadEntries', () => {
     expect(loadEntries(storage)).toEqual([entry])
   })
 
+  it('uses the filmlog namespace', () => {
+    expect(STORAGE_KEY).toBe('filmlog:movies')
+  })
+
   it('stores a versioned envelope under a namespaced key', () => {
     saveEntries([entry], storage)
     expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual({ version: 1, entries: [entry] })

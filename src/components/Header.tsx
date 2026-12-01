@@ -14,12 +14,12 @@ export function Header({ movieCount, watchTime }: HeaderProps) {
   return (
     <header className="sticky top-0 z-100 border-b border-line-subtle bg-[rgba(6,7,13,0.88)] backdrop-blur-[24px] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-accent-line after:opacity-30 after:content-['']">
       <div className="mx-auto flex h-18 max-w-[1320px] items-center justify-between px-10 max-tablet:px-6">
-        <a href="#" className="group flex items-center gap-3 text-ink no-underline">
+        <a href="#" aria-label="FilmLog" className="group flex items-center gap-3 text-ink no-underline">
           <div className="size-[34px] text-gold transition-all duration-350 group-hover:-rotate-8 group-hover:scale-110 group-hover:text-gold-light">
             <LogoIcon />
           </div>
           <span className="font-body text-[1.45rem] font-extrabold tracking-[-0.04em]">
-            Cine<span className="text-gold">Log</span>
+            Film<span className="text-gold">Log</span>
           </span>
         </a>
 

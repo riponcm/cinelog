@@ -1,7 +1,7 @@
 import { withDefaults } from '../lib/movies'
 import type { MovieEntry, MovieEntryInput } from '../types/movie'
 
-export const STORAGE_KEY = 'cinelog:movies'
+export const STORAGE_KEY = 'filmlog:movies'
 const VERSION = 1
 
 interface StoredData {

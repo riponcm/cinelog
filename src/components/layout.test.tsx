@@ -7,9 +7,13 @@ import { RecentTicker } from './RecentTicker'
 import { Filmstrip } from './Filmstrip'
 import { LoadingOverlay } from './LoadingOverlay'
 import { Footer } from './Footer'
-import { site } from '../config/site'
 
 describe('Header', () => {
+  it('shows the FilmLog brand', () => {
+    render(<Header movieCount={0} watchTime={{ hours: 0, minutes: 0 }} />)
+    expect(screen.getByRole('link', { name: 'FilmLog' })).toBeInTheDocument()
+  })
+
   it('shows the film count and total watch time', () => {
     render(<Header movieCount={22} watchTime={{ hours: 61, minutes: 5 }} />)
     expect(screen.getByText('22')).toBeInTheDocument()
@@ -112,9 +116,23 @@ describe('LoadingOverlay', () => {
 })
 
 describe('Footer', () => {
-  it('credits the owner and links to the repository', () => {
+  it('shows the FilmLog brand', () => {
     render(<Footer />)
-    expect(within(screen.getByRole('contentinfo')).getByText(site.ownerName)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /GitHub Repo/ })).toHaveAttribute('href', site.repoUrl)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^FilmLog/)
+  })
+
+  it('credits the original CineLog project', () => {
+    render(<Footer />)
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText(/Based on/)).toHaveTextContent('Based on CineLog by Ripon')
+    expect(footer.getByRole('link', { name: 'CineLog' })).toHaveAttribute('href', 'https://github.com/riponcm/cinelog')
+  })
+
+  it('links to the FilmLog repository', () => {
+    render(<Footer />)
+    expect(screen.getByRole('link', { name: /GitHub Repo/ })).toHaveAttribute(
+      'href',
+      'https://github.com/leafs2/filmlog-tdd',
+    )
   })
 })
