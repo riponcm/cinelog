@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { STORAGE_KEY, loadEntries, loadOrSeedEntries, saveEntries } from './storage'
+import { STORAGE_KEY, loadEntries, saveEntries } from './storage'
 import type { MovieEntry } from '../types/movie'
 
 /** Minimal in-memory Storage implementation for tests. */
@@ -42,6 +42,10 @@ describe('saveEntries / loadEntries', () => {
     expect(loadEntries(storage)).toEqual([entry])
   })
 
+  it('uses the filmlog namespace', () => {
+    expect(STORAGE_KEY).toBe('filmlog:movies')
+  })
+
   it('stores a versioned envelope under a namespaced key', () => {
     saveEntries([entry], storage)
     expect(JSON.parse(storage.getItem(STORAGE_KEY)!)).toEqual({ version: 1, entries: [entry] })
@@ -65,22 +69,8 @@ describe('saveEntries / loadEntries', () => {
   })
 })
 
-describe('loadOrSeedEntries', () => {
-  it('returns stored entries without loading the seed', async () => {
-    saveEntries([entry], storage)
-    const loadSeed = vi.fn()
-    expect(await loadOrSeedEntries({ storage, loadSeed })).toEqual([entry])
-    expect(loadSeed).not.toHaveBeenCalled()
-  })
-
-  it('seeds storage on first visit', async () => {
-    const loadSeed = vi.fn().mockResolvedValue([{ id: 7, imdb_id: 'tt7' }])
-    const entries = await loadOrSeedEntries({ storage, loadSeed })
-    expect(entries).toEqual([expect.objectContaining({ id: 7, imdb_link: 'https://www.imdb.com/title/tt7/' })])
-    expect(loadEntries(storage)).toEqual(entries)
-  })
-
-  it('still works when storage is unavailable', async () => {
+describe('unavailable storage', () => {
+  it('reads nothing and does not throw when access is blocked', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const broken = memoryStorage()
     broken.getItem = () => {
@@ -89,7 +79,7 @@ describe('loadOrSeedEntries', () => {
     broken.setItem = () => {
       throw new Error('QuotaExceededError')
     }
-    const loadSeed = vi.fn().mockResolvedValue([{ id: 7, imdb_id: 'tt7' }])
-    expect(await loadOrSeedEntries({ storage: broken, loadSeed })).toHaveLength(1)
+    expect(loadEntries(broken)).toBeNull()
+    expect(() => saveEntries([entry], broken)).not.toThrow()
   })
 })

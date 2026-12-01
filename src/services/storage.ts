@@ -1,7 +1,7 @@
 import { withDefaults } from '../lib/movies'
 import type { MovieEntry, MovieEntryInput } from '../types/movie'
 
-export const STORAGE_KEY = 'cinelog:movies'
+export const STORAGE_KEY = 'filmlog:movies'
 const VERSION = 1
 
 interface StoredData {
@@ -45,31 +45,4 @@ export function saveEntries(entries: MovieEntry[], storage: Storage | null = bro
   } catch (err) {
     console.warn('Could not save movies:', err)
   }
-}
-
-/** The bundled starter collection in public/movies.json. */
-export async function fetchSeedEntries(): Promise<MovieEntryInput[]> {
-  const res = await fetch(`${import.meta.env.BASE_URL}movies.json`)
-  if (!res.ok) throw new Error(`Failed to load movies.json (${res.status})`)
-  return res.json()
-}
-
-export interface LoadOptions {
-  storage?: Storage | null
-  loadSeed?: () => Promise<MovieEntryInput[]>
-}
-
-/**
- * Entries saved in this browser; on the first visit, the starter
- * collection is loaded and saved so later visits read from storage.
- */
-export async function loadOrSeedEntries({
-  storage = browserStorage(),
-  loadSeed = fetchSeedEntries,
-}: LoadOptions = {}): Promise<MovieEntry[]> {
-  const saved = loadEntries(storage)
-  if (saved) return saved
-  const entries = (await loadSeed()).map(withDefaults)
-  saveEntries(entries, storage)
-  return entries
 }

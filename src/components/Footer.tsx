@@ -7,11 +7,20 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-4 px-10 max-tablet:px-6 max-phone:flex-col max-phone:text-center">
         <div className="flex items-center gap-2.5 text-[0.8rem] text-ink-muted">
           <span className="text-[0.92rem] font-extrabold tracking-[-0.02em] text-ink-secondary">
-            Cine<span className="text-gold">Log</span>
+            Film<span className="text-gold">Log</span>
           </span>
           <span className="text-ink-dim">·</span>
           <span>
-            Designed & Built by <strong className="font-semibold text-ink-secondary">{site.ownerName}</strong>
+            Based on{' '}
+            <a
+              href={site.credit.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-ink-secondary no-underline transition-all hover:text-gold"
+            >
+              {site.credit.name}
+            </a>{' '}
+            by <strong className="font-semibold text-ink-secondary">{site.credit.author}</strong>
           </span>
         </div>
         <div>

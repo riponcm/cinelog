@@ -5,11 +5,16 @@ import { Header } from './Header'
 import { StatsBar } from './StatsBar'
 import { RecentTicker } from './RecentTicker'
 import { Filmstrip } from './Filmstrip'
+import { Hero } from './Hero'
 import { LoadingOverlay } from './LoadingOverlay'
 import { Footer } from './Footer'
-import { site } from '../config/site'
 
 describe('Header', () => {
+  it('shows the FilmLog brand', () => {
+    render(<Header movieCount={0} watchTime={{ hours: 0, minutes: 0 }} />)
+    expect(screen.getByRole('link', { name: 'FilmLog' })).toBeInTheDocument()
+  })
+
   it('shows the film count and total watch time', () => {
     render(<Header movieCount={22} watchTime={{ hours: 61, minutes: 5 }} />)
     expect(screen.getByText('22')).toBeInTheDocument()
@@ -63,27 +68,61 @@ describe('RecentTicker', () => {
 })
 
 describe('Filmstrip', () => {
-  const photos = [
-    { url: '/a.jpg', caption: 'One', focus: 'top' },
-    { url: '/b.jpg', caption: 'Two' },
-  ]
+  const posters = (n: number) =>
+    Array.from({ length: n }, (_, i) => makeMovie({ name: `Film ${i + 1}`, poster: `https://img.example/${i + 1}.jpg` }))
 
-  it('renders the photos twice for the seamless loop', () => {
-    render(<Filmstrip photos={photos} />)
-    expect(screen.getAllByAltText('One')).toHaveLength(2)
+  it('shows the poster of each movie, twice for the seamless loop', () => {
+    render(<Filmstrip movies={posters(4)} />)
+    expect(screen.getAllByAltText('Film 1')).toHaveLength(2)
+    expect(screen.getAllByAltText('Film 1')[0]).toHaveAttribute('src', 'https://img.example/1.jpg')
   })
 
-  it('applies the focus as object-position', () => {
-    render(<Filmstrip photos={photos} />)
-    expect(screen.getAllByAltText('One')[0]).toHaveStyle({ objectPosition: 'top' })
-    expect(screen.getAllByAltText('Two')[0]).toHaveStyle({ objectPosition: 'center' })
+  it('skips movies without a poster', () => {
+    render(<Filmstrip movies={[...posters(3), makeMovie({ name: 'No Art', poster: null })]} />)
+    expect(screen.queryByAltText('No Art')).not.toBeInTheDocument()
   })
 
-  it('hides a frame whose photo fails to load', () => {
-    render(<Filmstrip photos={photos} />)
-    const img = screen.getAllByAltText('One')[0]
+  it('repeats a short reel so it still fills the strip', () => {
+    render(<Filmstrip movies={posters(1)} />)
+    // at least 3 frames per half of the loop
+    expect(screen.getAllByAltText('Film 1')).toHaveLength(6)
+  })
+
+  it('shows an empty reel when there are no posters', () => {
+    render(<Filmstrip movies={[]} />)
+    expect(screen.queryAllByRole('img')).toHaveLength(0)
+    expect(screen.getByText('memories on film')).toBeInTheDocument()
+  })
+
+  it('hides a frame whose poster fails to load', () => {
+    render(<Filmstrip movies={posters(3)} />)
+    const img = screen.getAllByAltText('Film 1')[0]
     fireEvent.error(img)
     expect(img.parentElement).not.toBeVisible()
+  })
+})
+
+describe('Hero', () => {
+  it('hides "Recently Added" until something has been logged', () => {
+    render(<Hero recentMovies={[]} />)
+    expect(screen.queryByText('Recently Added')).not.toBeInTheDocument()
+  })
+
+  it('shows "Recently Added" once there are movies', () => {
+    render(<Hero recentMovies={[makeMovie({ name: 'Heat' })]} />)
+    expect(screen.getByRole('heading', { name: 'Recently Added' })).toBeInTheDocument()
+  })
+
+  it('uses generic copy that fits any visitor', () => {
+    render(<Hero recentMovies={[]} />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/My Watched\s*Movie List/)
+    expect(document.body).not.toHaveTextContent(/Ripon/)
+  })
+
+  it('puts the visitor\'s recent posters on the filmstrip', () => {
+    render(<Hero recentMovies={[makeMovie({ name: 'Heat', poster: 'https://img.example/heat.jpg' })]} />)
+    // ticker: 2 (original + loop copy); filmstrip: 6 (1 poster repeated to 3, doubled)
+    expect(screen.getAllByAltText('Heat')).toHaveLength(8)
   })
 })
 
@@ -105,16 +144,30 @@ describe('LoadingOverlay', () => {
   })
 
   it('shows the error message when loading fails', () => {
-    render(<LoadingOverlay status="error" error="Failed to load movies.json (404)" />)
+    render(<LoadingOverlay status="error" error="Network error" />)
     expect(screen.getByText(/Error loading movies/)).toBeInTheDocument()
-    expect(screen.getByText('Failed to load movies.json (404)')).toBeInTheDocument()
+    expect(screen.getByText('Network error')).toBeInTheDocument()
   })
 })
 
 describe('Footer', () => {
-  it('credits the owner and links to the repository', () => {
+  it('shows the FilmLog brand', () => {
     render(<Footer />)
-    expect(within(screen.getByRole('contentinfo')).getByText(site.ownerName)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /GitHub Repo/ })).toHaveAttribute('href', site.repoUrl)
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^FilmLog/)
+  })
+
+  it('credits the original CineLog project', () => {
+    render(<Footer />)
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText(/Based on/)).toHaveTextContent('Based on CineLog by Ripon')
+    expect(footer.getByRole('link', { name: 'CineLog' })).toHaveAttribute('href', 'https://github.com/riponcm/cinelog')
+  })
+
+  it('links to the FilmLog repository', () => {
+    render(<Footer />)
+    expect(screen.getByRole('link', { name: /GitHub Repo/ })).toHaveAttribute(
+      'href',
+      'https://github.com/leafs2/filmlog-tdd',
+    )
   })
 })
