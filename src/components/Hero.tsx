@@ -19,7 +19,7 @@ export function Hero({ recentMovies }: { recentMovies: Movie[] }) {
           <p className="max-w-[440px] text-[1.05rem] leading-[1.75] font-light text-ink-secondary">{site.heroSubtitle}</p>
         </div>
 
-        <Filmstrip photos={site.memoryPhotos} />
+        <Filmstrip movies={recentMovies} />
       </div>
 
       <RecentTicker movies={recentMovies} />
