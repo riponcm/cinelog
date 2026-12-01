@@ -1,3 +1,4 @@
+import { placeholderPoster } from '../lib/placeholder'
 import type { Movie, MovieEntry, OmdbDetails } from '../types/movie'
 
 const OMDB_BASE = 'https://www.omdbapi.com/'
@@ -35,9 +36,10 @@ const SAMPLE_RUNTIMES: Record<string, string> = {
 const UNKNOWN_NAME = 'Unknown Movie'
 
 function demoDetails(entry: MovieEntry): OmdbDetails {
+  const name = entry.name || UNKNOWN_NAME
   return {
-    name: entry.name || UNKNOWN_NAME,
-    poster: null,
+    name,
+    poster: placeholderPoster(300, 450, name),
     genre: 'Drama, Thriller',
     language: 'English',
     country: 'United States',

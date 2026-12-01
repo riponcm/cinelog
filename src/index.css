@@ -58,7 +58,6 @@
   --animate-fade-up-group: fade-up 0.6s ease-out both;    /* .year-group */
   --animate-fade-up-card: fade-up 0.5s ease-out both;     /* .movie-card */
   --animate-fade-up-reveal: fade-up 0.45s ease-out both;  /* .movie-card.reveal */
-  --animate-fade-in: fade-in 0.4s ease-out both;
   --animate-film-scroll: film-scroll 20s linear infinite;
   --animate-ticker: ticker var(--ticker-speed, 28s) linear infinite;
   --animate-spinner: spin 0.9s linear infinite;
@@ -72,11 +71,6 @@
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(28px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fade-in {
-    from { opacity: 0; transform: scale(0.88); }
-    to { opacity: 1; transform: scale(1); }
   }
 
   @keyframes film-scroll {
@@ -132,4 +126,9 @@
 /* ---- Filmstrip film-grain overlay ---- */
 @utility bg-film-noise {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+/* ---- Native <select> chevron ---- */
+@utility bg-select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237d89aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }

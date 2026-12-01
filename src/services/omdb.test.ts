@@ -91,6 +91,11 @@ describe('fetchOmdbDetails', () => {
       })
     })
 
+    it('uses a placeholder poster showing the movie name', async () => {
+      const details = await fetchOmdbDetails(entry, { apiKey: '' })
+      expect(details.poster).toBe('https://via.placeholder.com/300x450/131620/565b73?text=Unknown%20Movie')
+    })
+
     it('uses 120 min for movies without a sample runtime', async () => {
       const details = await fetchOmdbDetails(
         withDefaults({ id: 2, imdb_id: 'tt9999999' }),

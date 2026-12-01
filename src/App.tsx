@@ -1,20 +1,29 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AmbientBackground } from './components/AmbientBackground'
+import { Controls } from './components/Controls'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { LoadingOverlay, type LoadStatus } from './components/LoadingOverlay'
+import { MovieList } from './components/MovieList'
 import { StatsBar } from './components/StatsBar'
-import { getRecentlyWatched } from './lib/movies'
+import { useDebouncedValue } from './hooks/useDebouncedValue'
+import { filterMovies, getFilterOptions, getRecentlyWatched, sortMovies } from './lib/movies'
 import { computeStats, computeWatchTime } from './lib/stats'
 import { loadMovies } from './services/movies'
-import type { Movie } from './types/movie'
+import type { Movie, MovieFilters, SortKey } from './types/movie'
+
+const SEARCH_DEBOUNCE_MS = 250
 
 export default function App() {
-  // Temporary data loading — moves into a useMovies hook later in the refactor.
+  // Temporary state — moves into a useMovies hook in the next commit.
   const [movies, setMovies] = useState<Movie[]>([])
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [error, setError] = useState<string>()
+  const [searchInput, setSearchInput] = useState('')
+  const [selects, setSelects] = useState<Omit<MovieFilters, 'search'>>({ genre: 'all', country: 'all', year: 'all' })
+  const [sort, setSort] = useState<SortKey>('recent')
+  const search = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS)
 
   useEffect(() => {
     let cancelled = false
@@ -35,6 +44,9 @@ export default function App() {
     }
   }, [])
 
+  const filters = useMemo(() => ({ ...selects, search }), [selects, search])
+  const visibleMovies = useMemo(() => sortMovies(filterMovies(movies, filters), sort), [movies, filters, sort])
+  const options = useMemo(() => getFilterOptions(movies), [movies])
   const stats = useMemo(() => computeStats(movies), [movies])
   const watchTime = useMemo(() => computeWatchTime(movies), [movies])
   const recentMovies = useMemo(() => getRecentlyWatched(movies), [movies])
@@ -44,7 +56,18 @@ export default function App() {
       <AmbientBackground />
       <Header movieCount={movies.length} watchTime={watchTime} />
       <Hero recentMovies={recentMovies} />
-      {/* Controls + movie listing are migrated in the next commit. */}
+      <Controls
+        search={searchInput}
+        filters={filters}
+        sort={sort}
+        options={options}
+        onSearchChange={setSearchInput}
+        onFilterChange={(change) => setSelects((prev) => ({ ...prev, ...change }))}
+        onSortChange={setSort}
+      />
+      {/* Remount on every filter/sort change so "Show more" collapses and the
+          entrance animation replays, exactly like the original re-render. */}
+      <MovieList key={JSON.stringify([filters, sort])} movies={visibleMovies} />
       <StatsBar stats={stats} />
       <Footer />
       <LoadingOverlay status={status} error={error} />

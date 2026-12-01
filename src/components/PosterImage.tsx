@@ -2,15 +2,17 @@ import { useState, type ImgHTMLAttributes } from 'react'
 
 interface PosterImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src: string | null
-  /** Shown when there is no poster or it fails to load. */
+  /** Shown when there is no poster. */
   fallback: string
+  /** Shown when the poster fails to load (defaults to `fallback`). */
+  errorFallback?: string
 }
 
-export function PosterImage({ src, fallback, alt, ...props }: PosterImageProps) {
+export function PosterImage({ src, fallback, errorFallback = fallback, alt, ...props }: PosterImageProps) {
   const [failed, setFailed] = useState(false)
   return (
     <img
-      src={!src || failed ? fallback : src}
+      src={failed ? errorFallback : src || fallback}
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
