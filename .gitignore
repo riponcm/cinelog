@@ -2,3 +2,7 @@
 Thumbs.db
 node_modules/
 .env
+dist/
+.env.local
+.env.*.local
+*.tsbuildinfo
