@@ -1,7 +1,7 @@
 /** 0 = Home, 1 = Cinema */
 export type WatchLocation = 0 | 1
 
-/** A personal log entry as stored (see public/movies.json). */
+/** A personal log entry as saved in the browser's localStorage. */
 export interface MovieEntry {
   id: number
   imdb_id: string

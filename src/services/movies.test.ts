@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import seed from '../../public/movies.json'
 import { loadMovies } from './movies'
-import { STORAGE_KEY } from './storage'
-import type { MovieEntryInput } from '../types/movie'
+import { STORAGE_KEY, saveEntries } from './storage'
+import { withDefaults } from '../lib/movies'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -17,22 +16,17 @@ function memoryStorage(): Storage {
 }
 
 describe('loadMovies', () => {
-  it('seeds the bundled movies.json, saves it and adds demo metadata', async () => {
+  it('starts a new visitor with an empty collection and writes nothing', async () => {
     const storage = memoryStorage()
-    const movies = await loadMovies({
-      storage,
-      apiKey: '',
-      loadSeed: async () => seed as MovieEntryInput[],
-    })
+    expect(await loadMovies({ storage, apiKey: '' })).toEqual([])
+    expect(storage.getItem(STORAGE_KEY)).toBeNull()
+  })
 
-    expect(movies).toHaveLength(seed.length)
-    expect(movies[0]).toMatchObject({
-      id: 1,
-      imdb_id: 'tt0111161',
-      personal_rating: 9.8,
-      imdb_link: 'https://www.imdb.com/title/tt0111161/',
-      runtime: '142 min',
-    })
-    expect(JSON.parse(storage.getItem(STORAGE_KEY)!).entries).toHaveLength(seed.length)
+  it('returns the entries saved in this browser with their metadata', async () => {
+    const storage = memoryStorage()
+    saveEntries([withDefaults({ id: 1, imdb_id: 'tt0111161', personal_rating: 9.8 })], storage)
+    const movies = await loadMovies({ storage, apiKey: '' })
+    expect(movies).toHaveLength(1)
+    expect(movies[0]).toMatchObject({ id: 1, personal_rating: 9.8, runtime: '142 min' })
   })
 })

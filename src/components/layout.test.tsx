@@ -109,9 +109,9 @@ describe('LoadingOverlay', () => {
   })
 
   it('shows the error message when loading fails', () => {
-    render(<LoadingOverlay status="error" error="Failed to load movies.json (404)" />)
+    render(<LoadingOverlay status="error" error="Network error" />)
     expect(screen.getByText(/Error loading movies/)).toBeInTheDocument()
-    expect(screen.getByText('Failed to load movies.json (404)')).toBeInTheDocument()
+    expect(screen.getByText('Network error')).toBeInTheDocument()
   })
 })
 
