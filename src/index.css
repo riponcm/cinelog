@@ -19,6 +19,7 @@
   --color-ink-secondary: #7d89aa;
   --color-ink-muted: #4e5570;
   --color-ink-dim: #343a54;
+  --color-ink-soft: #a3adc8;      /* form labels: 8.3:1 on card background */
 
   /* ---- Accents ---- */
   --color-gold: #c4943a;
@@ -131,4 +132,9 @@
 /* ---- Native <select> chevron ---- */
 @utility bg-select-chevron {
   background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237d89aa' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@keyframes fade-in-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

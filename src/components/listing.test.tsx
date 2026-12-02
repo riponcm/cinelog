@@ -90,7 +90,7 @@ describe('MovieCard', () => {
   it('shows title, both ratings, chips, moods, meta and comment', () => {
     render(<MovieCard movie={movie} index={0} />)
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeInTheDocument()
-    expect(screen.getByText('★ 8.3')).toBeInTheDocument()
+    expect(screen.getByTitle('IMDb rating')).toHaveTextContent('8.3')
     expect(screen.getByText('Me 9.1')).toBeInTheDocument()
     // at most 3 genres, first country and language only
     for (const chip of ['Action', 'Crime', 'Drama', 'United States', 'English', '170 min']) {
@@ -163,6 +163,7 @@ describe('MovieList', () => {
       <MovieList
         movies={[makeMovie({ name: 'Old', year: '1995' }), makeMovie({ name: 'New', year: '2010' })]}
         collectionEmpty={false}
+        onAddClick={() => {}}
       />,
     )
     const years = screen.getAllByText(/^\d{4}$/).map((el) => el.textContent)
@@ -170,16 +171,25 @@ describe('MovieList', () => {
   })
 
   it('says nothing matches when filters hide every movie', () => {
-    render(<MovieList movies={[]} collectionEmpty={false} />)
+    render(<MovieList movies={[]} collectionEmpty={false} onAddClick={() => {}} />)
     expect(screen.getByText('No movies match your search or filters.')).toBeInTheDocument()
     expect(screen.queryByText('Your watchlist is empty')).not.toBeInTheDocument()
   })
 
   it('welcomes a visitor who has not logged anything yet', () => {
-    render(<MovieList movies={[]} collectionEmpty />)
+    render(<MovieList movies={[]} collectionEmpty onAddClick={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Your watchlist is empty' })).toBeInTheDocument()
     expect(screen.getByText(/films you log will appear here/i)).toBeInTheDocument()
     expect(screen.queryByText('No movies match your search or filters.')).not.toBeInTheDocument()
+  })
+})
+
+describe('MovieList add button', () => {
+  it('sits in the list header and reports clicks', async () => {
+    const onAddClick = vi.fn()
+    render(<MovieList movies={[]} collectionEmpty onAddClick={onAddClick} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Add film' }))
+    expect(onAddClick).toHaveBeenCalledTimes(1)
   })
 })
 

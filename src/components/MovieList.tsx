@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { groupByYear } from '../lib/movies'
 import type { Movie } from '../types/movie'
-import { FilmIcon } from './icons'
+import { FilmIcon, PlusIcon } from './icons'
 import { YearGroup } from './YearGroup'
 
 function EmptyState({ children }: { children: ReactNode }) {
@@ -20,11 +20,23 @@ interface MovieListProps {
   movies: Movie[]
   /** True when the visitor has not logged any movie at all. */
   collectionEmpty: boolean
+  onAddClick: () => void
 }
 
-export function MovieList({ movies, collectionEmpty }: MovieListProps) {
+export function MovieList({ movies, collectionEmpty, onAddClick }: MovieListProps) {
   return (
     <main className="relative z-1 mx-auto min-h-[400px] max-w-[1320px] px-10 pt-10 pb-16 max-tablet:px-6 max-tablet:pt-7 max-tablet:pb-13">
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <h2 className="flex items-center gap-3 text-[0.68rem] font-bold tracking-[0.2em] text-ink-muted uppercase">Watchlist</h2>
+        <button
+          type="button"
+          onClick={onAddClick}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[rgba(196,148,58,0.45)] bg-[rgba(196,148,58,0.1)] px-4.5 py-2 text-[0.8rem] font-bold text-gold transition-all hover:-translate-y-px hover:border-[rgba(196,148,58,0.7)] hover:bg-[rgba(196,148,58,0.16)] hover:shadow-[0_4px_18px_rgba(196,148,58,0.12)]"
+        >
+          <PlusIcon />
+          Add film
+        </button>
+      </div>
       {movies.length > 0 ? (
         groupByYear(movies).map((g) => <YearGroup key={g.year} year={g.year} movies={g.movies} />)
       ) : collectionEmpty ? (

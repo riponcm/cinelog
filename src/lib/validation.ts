@@ -38,11 +38,20 @@ const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 /** Length in user-perceived characters (an emoji counts as one). */
 const charCount = (s: string) => [...s].length
 
+/**
+ * The IMDb id in `text` — a bare id (tt0111161) or an IMDb title URL —
+ * normalised to lower case, or null when there is none.
+ */
+export function parseImdbId(text: string): string | null {
+  const trimmed = text.trim()
+  const id = (IMDB_URL.exec(trimmed)?.[1] ?? trimmed).toLowerCase()
+  return IMDB_ID.test(id) ? id : null
+}
+
 function checkImdb(raw: string, existingIds: string[]): Check<string> {
-  const text = raw.trim()
-  if (!text) return { error: 'required' }
-  const id = (IMDB_URL.exec(text)?.[1] ?? text).toLowerCase()
-  if (!IMDB_ID.test(id)) return { error: 'format' }
+  if (!raw.trim()) return { error: 'required' }
+  const id = parseImdbId(raw)
+  if (!id) return { error: 'format' }
   if (existingIds.includes(id)) return { error: 'duplicate' }
   return { value: id }
 }

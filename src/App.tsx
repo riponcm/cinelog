@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { AddMovieDialog } from './components/AddMovieDialog'
 import { AmbientBackground } from './components/AmbientBackground'
 import { Controls } from './components/Controls'
 import { Footer } from './components/Footer'
@@ -10,8 +12,9 @@ import { useMovieFilters } from './hooks/useMovieFilters'
 import { useMovies } from './hooks/useMovies'
 
 export default function App() {
-  const { movies, status, error, stats, watchTime, recentMovies, options } = useMovies()
+  const { movies, status, error, stats, watchTime, recentMovies, options, addMovie } = useMovies()
   const { searchInput, setSearch, filters, setFilter, sort, setSort, visibleMovies, listKey } = useMovieFilters(movies)
+  const [adding, setAdding] = useState(false)
 
   return (
     <>
@@ -27,10 +30,18 @@ export default function App() {
         onFilterChange={setFilter}
         onSortChange={setSort}
       />
-      <MovieList key={listKey} movies={visibleMovies} collectionEmpty={movies.length === 0} />
+      <MovieList
+        key={listKey}
+        movies={visibleMovies}
+        collectionEmpty={movies.length === 0}
+        onAddClick={() => setAdding(true)}
+      />
       <StatsBar stats={stats} />
       <Footer />
       <LoadingOverlay status={status} error={error} />
+      {adding && (
+        <AddMovieDialog existingIds={movies.map((m) => m.imdb_id)} onAdd={addMovie} onClose={() => setAdding(false)} />
+      )}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { placeholderPoster } from '../lib/placeholder'
 import type { Movie } from '../types/movie'
+import { StarIcon } from './icons'
 import { PosterImage } from './PosterImage'
 
 function TickerCard({ movie, hidden }: { movie: Movie; hidden?: boolean }) {
@@ -22,8 +23,9 @@ function TickerCard({ movie, hidden }: { movie: Movie; hidden?: boolean }) {
       />
       <div className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgba(6,7,13,0.98)_0%,rgba(6,7,13,0.4)_60%,transparent_100%)] px-2.5 pt-11 pb-3">
         <div className="mb-[3px] truncate text-[0.78rem] leading-[1.3] font-bold text-ink">{movie.name}</div>
-        <div className="text-[0.64rem] font-semibold tracking-[0.02em] text-gold">
-          ★ {movie.imdb_rating} · {movie.year || ''}
+        <div className="flex items-center gap-1 text-[0.64rem] font-semibold tracking-[0.02em] text-gold">
+          <StarIcon size={9} />
+          {movie.imdb_rating} · {movie.year || ''}
         </div>
       </div>
     </a>

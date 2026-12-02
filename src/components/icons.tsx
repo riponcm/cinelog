@@ -142,3 +142,30 @@ export function CinemaIcon(props: IconProps) {
     </StrokeIcon>
   )
 }
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <StrokeIcon size={14} strokeWidth={2.5} {...props}>
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </StrokeIcon>
+  )
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <StrokeIcon size={18} {...props}>
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </StrokeIcon>
+  )
+}
+
+/** Solid five-point star. */
+export function StarIcon({ size = 12, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5z" />
+    </svg>
+  )
+}

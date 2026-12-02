@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { formatDate, formatWatchedWith, splitList, watchLocationLabel } from '../lib/format'
 import { placeholderPoster } from '../lib/placeholder'
 import type { Movie } from '../types/movie'
-import { CalendarIcon, CinemaIcon, HomeIcon, RewatchIcon, UserIcon, UsersIcon } from './icons'
+import { CalendarIcon, CinemaIcon, HomeIcon, RewatchIcon, StarIcon, UserIcon, UsersIcon } from './icons'
 import { moodStyle } from './moodStyles'
 import { PosterImage } from './PosterImage'
 
@@ -66,8 +66,12 @@ export function MovieCard({ movie: m, index, hidden = false, revealed = false }:
             {m.name}
           </h3>
           <div className="flex shrink-0 flex-col gap-[5px]">
-            <span className={`${rating} border-[rgba(196,148,58,0.2)] bg-[rgba(196,148,58,0.1)] text-gold`}>
-              ★ {m.imdb_rating}
+            <span
+              className={`${rating} inline-flex items-center justify-center gap-1 border-[rgba(196,148,58,0.2)] bg-[rgba(196,148,58,0.1)] text-gold`}
+              title="IMDb rating"
+            >
+              <StarIcon size={10} />
+              {m.imdb_rating}
             </span>
             <span className={`${rating} border-[rgba(184,88,112,0.2)] bg-[rgba(184,88,112,0.1)] text-rose`}>
               Me {m.personal_rating}

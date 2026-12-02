@@ -48,7 +48,7 @@ describe('RecentTicker', () => {
     render(<RecentTicker movies={movies} />)
     expect(screen.getAllByRole('link')).toHaveLength(2)
     expect(screen.getAllByText('Heat')).toHaveLength(2)
-    expect(screen.getAllByText('★ 8.3 · 1995')[0]).toBeInTheDocument()
+    expect(screen.getAllByText('8.3 · 1995')[0]).toBeInTheDocument()
   })
 
   it('links cards to IMDb in a new tab', () => {
