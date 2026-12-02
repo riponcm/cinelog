@@ -59,3 +59,44 @@ export interface MovieFilters {
 }
 
 export type LoadStatus = 'loading' | 'ready' | 'error'
+
+/** Raw values from the "add movie" form — every text field is a string. */
+export interface MovieFormInput {
+  /** IMDb id (tt0111161) or an IMDb title URL. */
+  imdb: string
+  /** '' means not rated. */
+  personal_rating: string
+  /** '' | 'YYYY-MM-DD' | "Can't remember" */
+  watch_date: string
+  /** '' means 0. */
+  rewatch_count: string
+  comments: string
+  mood_labels: string[]
+  watched_with: string[]
+  watch_location: WatchLocation
+}
+
+/** A validated entry, ready to be given an id and saved. */
+export type MovieDraft = Omit<MovieEntry, 'id' | 'imdb_link' | 'name'>
+
+export type MovieFormField = Exclude<keyof MovieFormInput, 'watched_with' | 'watch_location'>
+
+/** Why a field was rejected — mapped to a message by the UI. */
+export type ValidationError =
+  | 'required'
+  | 'format'
+  | 'duplicate'
+  | 'not_a_number'
+  | 'out_of_range'
+  | 'too_precise'
+  | 'not_an_integer'
+  | 'invalid_date'
+  | 'future_date'
+  | 'too_long'
+  | 'too_many'
+  | 'item_too_long'
+  | 'duplicate_item'
+
+export type ValidationResult =
+  | { ok: true; value: MovieDraft }
+  | { ok: false; errors: Partial<Record<MovieFormField, ValidationError>> }
