@@ -16,6 +16,11 @@ export function withDefaults(input: MovieEntryInput): MovieEntry {
   }
 }
 
+/** Next free id: one more than the largest, so gaps left by deletions are never reused. */
+export function nextId(entries: Pick<MovieEntry, 'id'>[]): number {
+  return entries.reduce((max, e) => Math.max(max, e.id), 0) + 1
+}
+
 /** Numeric value of an OMDb field; unknown values count as 0. */
 const num = (value: string, parse: (s: string) => number) => {
   const n = parse(value)

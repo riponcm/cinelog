@@ -49,3 +49,61 @@ describe('useMovies loader', () => {
     expect(load).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('useMovies addMovie', () => {
+  const input = {
+    imdb: 'tt0468569',
+    personal_rating: '9',
+    watch_date: '',
+    rewatch_count: '',
+    comments: '',
+    mood_labels: [],
+    watched_with: [],
+    watch_location: 0 as const,
+  }
+
+  it('HOOK-1 calls the add service and shows the new movie', async () => {
+    const first = makeMovie({ id: 1, name: 'Heat' })
+    const added = makeMovie({ id: 2, name: 'The Dark Knight' })
+    const add = vi.fn().mockResolvedValue({ ok: true, movie: added })
+    const { result } = renderHook(() => useMovies(() => Promise.resolve([first]), add))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    let outcome: unknown
+    await act(async () => {
+      outcome = await result.current.addMovie(input)
+    })
+
+    expect(add).toHaveBeenCalledWith(input)
+    expect(outcome).toMatchObject({ ok: true })
+    expect(result.current.movies.map((m) => m.name)).toEqual(['Heat', 'The Dark Knight'])
+    expect(result.current.stats.total).toBe(2)
+  })
+
+  it('HOOK-2 leaves the list unchanged when adding fails', async () => {
+    const first = makeMovie({ id: 1, name: 'Heat' })
+    const add = vi.fn().mockResolvedValue({ ok: false, reason: 'not_found' })
+    const { result } = renderHook(() => useMovies(() => Promise.resolve([first]), add))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      expect(await result.current.addMovie(input)).toEqual({ ok: false, reason: 'not_found' })
+    })
+    expect(result.current.movies.map((m) => m.name)).toEqual(['Heat'])
+  })
+
+  it('HOOK-3 two adds in a row both appear, in order', async () => {
+    const add = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, movie: makeMovie({ id: 1, name: 'A' }) })
+      .mockResolvedValueOnce({ ok: true, movie: makeMovie({ id: 2, name: 'B' }) })
+    const { result } = renderHook(() => useMovies(() => Promise.resolve([]), add))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    await act(async () => {
+      await result.current.addMovie(input)
+      await result.current.addMovie(input)
+    })
+    expect(result.current.movies.map((m) => m.name)).toEqual(['A', 'B'])
+  })
+})

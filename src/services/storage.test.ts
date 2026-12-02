@@ -37,6 +37,10 @@ beforeEach(() => {
 })
 
 describe('saveEntries / loadEntries', () => {
+  it('reports success when the entries were saved', () => {
+    expect(saveEntries([entry], storage)).toBe(true)
+  })
+
   it('round-trips entries through storage', () => {
     saveEntries([entry], storage)
     expect(loadEntries(storage)).toEqual([entry])
@@ -69,7 +73,23 @@ describe('saveEntries / loadEntries', () => {
   })
 })
 
+describe('default storage', () => {
+  it("uses the browser's localStorage when none is given", () => {
+    try {
+      expect(saveEntries([entry])).toBe(true)
+      expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY)!).entries).toEqual([entry])
+      expect(loadEntries()).toEqual([entry])
+    } finally {
+      window.localStorage.removeItem(STORAGE_KEY)
+    }
+  })
+})
+
 describe('unavailable storage', () => {
+  it('reports failure when there is no storage at all', () => {
+    expect(saveEntries([entry], null)).toBe(false)
+  })
+
   it('reads nothing and does not throw when access is blocked', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const broken = memoryStorage()
@@ -80,6 +100,6 @@ describe('unavailable storage', () => {
       throw new Error('QuotaExceededError')
     }
     expect(loadEntries(broken)).toBeNull()
-    expect(() => saveEntries([entry], broken)).not.toThrow()
+    expect(saveEntries([entry], broken)).toBe(false)
   })
 })

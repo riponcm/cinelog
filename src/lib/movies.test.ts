@@ -5,6 +5,7 @@ import {
   getFilterOptions,
   getRecentlyWatched,
   groupByYear,
+  nextId,
   sortMovies,
   withDefaults,
 } from './movies'
@@ -185,5 +186,27 @@ describe('getRecentlyWatched', () => {
 
   it('respects a custom limit', () => {
     expect(getRecentlyWatched([makeMovie(), makeMovie()], 1)).toHaveLength(1)
+  })
+})
+
+/* ------------------------------------------------------------------
+ * nextId — ids must never collide, even after deletions leave gaps.
+ * ------------------------------------------------------------------ */
+describe('nextId', () => {
+  const ids = (...values: number[]) => values.map((id) => withDefaults({ id, imdb_id: `tt${id}` }))
+
+  it.each([
+    ['BVA-ID-1', 'empty list', 1, ids()],
+    ['BVA-ID-2', 'one entry', 2, ids(1)],
+    ['EP-ID-1', 'consecutive ids', 4, ids(1, 2, 3)],
+    ['EP-ID-2', 'gap left by a deletion', 6, ids(1, 5)],
+    ['EP-ID-3', 'unsorted ids', 8, ids(7, 2, 4)],
+  ])('%s %s → %i', (_id, _class, expected, entries) => {
+    expect(nextId(entries)).toBe(expected)
+  })
+
+  it('never returns an id that is already used', () => {
+    const entries = ids(3, 1, 2)
+    expect(entries.map((e) => e.id)).not.toContain(nextId(entries))
   })
 })

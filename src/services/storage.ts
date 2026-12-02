@@ -37,12 +37,18 @@ export function loadEntries(storage: Storage | null = browserStorage()): MovieEn
   }
 }
 
-/** Persist entries. Failures (private mode, quota) are logged, not thrown. */
-export function saveEntries(entries: MovieEntry[], storage: Storage | null = browserStorage()): void {
+/**
+ * Persist entries. Returns false — never throws — when they could not be
+ * saved (storage blocked, private mode, quota exceeded).
+ */
+export function saveEntries(entries: MovieEntry[], storage: Storage | null = browserStorage()): boolean {
+  if (!storage) return false
   try {
     const data: StoredData = { version: VERSION, entries }
-    storage?.setItem(STORAGE_KEY, JSON.stringify(data))
+    storage.setItem(STORAGE_KEY, JSON.stringify(data))
+    return true
   } catch (err) {
     console.warn('Could not save movies:', err)
+    return false
   }
 }
