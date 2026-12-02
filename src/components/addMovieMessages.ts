@@ -1,5 +1,6 @@
 import { LIMITS } from '../lib/validation'
 import type { AddMovieResult } from '../services/addMovie'
+import type { DeleteMovieResult, UpdateMovieResult } from '../services/editMovie'
 import type { MovieFormField, ValidationError } from '../types/movie'
 
 const MESSAGES: Record<MovieFormField, Partial<Record<ValidationError, string>>> = {
@@ -36,9 +37,13 @@ export function fieldErrorMessage(field: MovieFormField, error: ValidationError)
   return MESSAGES[field][error] ?? 'Check this field.'
 }
 
+type Failure = Exclude<AddMovieResult | UpdateMovieResult | DeleteMovieResult, { ok: true } | { reason: 'invalid' }>
+
 /** The message shown when saving failed after the form itself was valid. */
-export function submitErrorMessage(result: Exclude<AddMovieResult, { ok: true } | { reason: 'invalid' }>): string {
+export function submitErrorMessage(result: Failure): string {
   switch (result.reason) {
+    case 'missing':
+      return 'This film is no longer in your watchlist. It may have been removed in another tab.'
     case 'not_found':
       return "OMDb couldn't find this film."
     case 'lookup_failed':

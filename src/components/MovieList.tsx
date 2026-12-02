@@ -21,9 +21,10 @@ interface MovieListProps {
   /** True when the visitor has not logged any movie at all. */
   collectionEmpty: boolean
   onAddClick: () => void
+  onEdit: (movie: Movie) => void
 }
 
-export function MovieList({ movies, collectionEmpty, onAddClick }: MovieListProps) {
+export function MovieList({ movies, collectionEmpty, onAddClick, onEdit }: MovieListProps) {
   return (
     <main className="relative z-1 mx-auto min-h-[400px] max-w-[1320px] px-10 pt-10 pb-16 max-tablet:px-6 max-tablet:pt-7 max-tablet:pb-13">
       <div className="mb-8 flex items-center justify-between gap-4">
@@ -38,7 +39,7 @@ export function MovieList({ movies, collectionEmpty, onAddClick }: MovieListProp
         </button>
       </div>
       {movies.length > 0 ? (
-        groupByYear(movies).map((g) => <YearGroup key={g.year} year={g.year} movies={g.movies} />)
+        groupByYear(movies).map((g) => <YearGroup key={g.year} year={g.year} movies={g.movies} onEdit={onEdit} />)
       ) : collectionEmpty ? (
         <EmptyState>
           <h2 className="mb-2 font-display text-[1.6rem] font-extrabold tracking-[-0.01em] text-ink">

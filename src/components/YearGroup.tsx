@@ -8,7 +8,7 @@ const VISIBLE_LIMIT = 4
 
 const films = (n: number) => `${n} film${n > 1 ? 's' : ''}`
 
-export function YearGroup({ year, movies }: { year: string; movies: Movie[] }) {
+export function YearGroup({ year, movies, onEdit }: { year: string; movies: Movie[]; onEdit: (movie: Movie) => void }) {
   const [expanded, setExpanded] = useState(false)
   const visible = movies.slice(0, VISIBLE_LIMIT)
   const extra = movies.slice(VISIBLE_LIMIT)
@@ -27,10 +27,10 @@ export function YearGroup({ year, movies }: { year: string; movies: Movie[] }) {
 
       <div className="grid grid-cols-2 gap-3.5 max-tablet:grid-cols-1">
         {visible.map((m, i) => (
-          <MovieCard key={m.id} movie={m} index={i} />
+          <MovieCard key={m.id} movie={m} index={i} onEdit={() => onEdit(m)} />
         ))}
         {extra.map((m, i) => (
-          <MovieCard key={m.id} movie={m} index={i} hidden={!expanded} revealed={expanded} />
+          <MovieCard key={m.id} movie={m} index={i} hidden={!expanded} revealed={expanded} onEdit={() => onEdit(m)} />
         ))}
       </div>
 

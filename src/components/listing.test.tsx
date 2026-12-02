@@ -80,15 +80,16 @@ describe('MovieCard', () => {
     comments: 'Best shootout ever',
   })
 
-  it('links to IMDb in a new tab', () => {
-    render(<MovieCard movie={movie} index={0} />)
-    const link = screen.getByRole('link')
-    expect(link).toHaveAttribute('href', movie.imdb_link)
-    expect(link).toHaveAttribute('target', '_blank')
+  it('opens the editor when its title is clicked (no longer jumps to IMDb)', async () => {
+    const onEdit = vi.fn()
+    render(<MovieCard movie={movie} index={0} onEdit={onEdit} />)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Heat' }))
+    expect(onEdit).toHaveBeenCalledTimes(1)
   })
 
   it('shows title, both ratings, chips, moods, meta and comment', () => {
-    render(<MovieCard movie={movie} index={0} />)
+    render(<MovieCard movie={movie} index={0} onEdit={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeInTheDocument()
     expect(screen.getByTitle('IMDb rating')).toHaveTextContent('8.3')
     expect(screen.getByText('Me 9.1')).toBeInTheDocument()
@@ -107,19 +108,19 @@ describe('MovieCard', () => {
   })
 
   it('shows "Alone" and "Home" for solo home viewings', () => {
-    render(<MovieCard movie={{ ...movie, watched_with: [0], watch_location: 0 }} index={0} />)
+    render(<MovieCard movie={{ ...movie, watched_with: [0], watch_location: 0 }} index={0} onEdit={() => {}} />)
     expect(screen.getByText('Alone')).toBeInTheDocument()
     expect(screen.getByText('Home')).toBeInTheDocument()
   })
 
   it('omits empty sections', () => {
-    render(<MovieCard movie={makeMovie({ name: 'Bare' })} index={0} />)
+    render(<MovieCard movie={makeMovie({ name: 'Bare' })} index={0} onEdit={() => {}} />)
     expect(screen.queryByText('Home')).not.toBeInTheDocument()
     expect(screen.queryByText(/"/)).not.toBeInTheDocument()
   })
 
   it('renders user text as text, not HTML', () => {
-    render(<MovieCard movie={makeMovie({ name: '<b>Bold</b>' })} index={0} />)
+    render(<MovieCard movie={makeMovie({ name: '<b>Bold</b>' })} index={0} onEdit={() => {}} />)
     expect(screen.getByRole('heading', { name: '<b>Bold</b>' })).toBeInTheDocument()
   })
 })
@@ -128,7 +129,7 @@ describe('YearGroup', () => {
   const movies = Array.from({ length: 6 }, (_, i) => makeMovie({ name: `Film ${i + 1}`, year: '2001' }))
 
   it('shows the year, the count and the first 4 films', () => {
-    render(<YearGroup year="2001" movies={movies} />)
+    render(<YearGroup year="2001" movies={movies} onEdit={() => {}} />)
     expect(screen.getByText('2001')).toBeInTheDocument()
     expect(screen.getByText('6 films')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Film 4' })).toBeVisible()
@@ -137,7 +138,7 @@ describe('YearGroup', () => {
 
   it('toggles the remaining films', async () => {
     const user = userEvent.setup()
-    render(<YearGroup year="2001" movies={movies} />)
+    render(<YearGroup year="2001" movies={movies} onEdit={() => {}} />)
     await user.click(screen.getByRole('button', { name: 'Show 2 more films' }))
     expect(screen.getByRole('heading', { name: 'Film 6' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Show less' }))
@@ -145,15 +146,15 @@ describe('YearGroup', () => {
   })
 
   it('uses singular wording for one film', () => {
-    render(<YearGroup year="2001" movies={movies.slice(0, 5)} />)
+    render(<YearGroup year="2001" movies={movies.slice(0, 5)} onEdit={() => {}} />)
     expect(screen.getByRole('button', { name: 'Show 1 more film' })).toBeInTheDocument()
-    render(<YearGroup year="1990" movies={movies.slice(0, 1)} />)
+    render(<YearGroup year="1990" movies={movies.slice(0, 1)} onEdit={() => {}} />)
     expect(screen.getByText('1 film')).toBeInTheDocument()
   })
 
   it('has no toggle when everything fits', () => {
-    render(<YearGroup year="2001" movies={movies.slice(0, 4)} />)
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    render(<YearGroup year="2001" movies={movies.slice(0, 4)} onEdit={() => {}} />)
+    expect(screen.queryByRole('button', { name: /^Show/ })).not.toBeInTheDocument()
   })
 })
 
@@ -164,6 +165,7 @@ describe('MovieList', () => {
         movies={[makeMovie({ name: 'Old', year: '1995' }), makeMovie({ name: 'New', year: '2010' })]}
         collectionEmpty={false}
         onAddClick={() => {}}
+        onEdit={() => {}}
       />,
     )
     const years = screen.getAllByText(/^\d{4}$/).map((el) => el.textContent)
@@ -171,13 +173,13 @@ describe('MovieList', () => {
   })
 
   it('says nothing matches when filters hide every movie', () => {
-    render(<MovieList movies={[]} collectionEmpty={false} onAddClick={() => {}} />)
+    render(<MovieList movies={[]} collectionEmpty={false} onAddClick={() => {}} onEdit={() => {}} />)
     expect(screen.getByText('No movies match your search or filters.')).toBeInTheDocument()
     expect(screen.queryByText('Your watchlist is empty')).not.toBeInTheDocument()
   })
 
   it('welcomes a visitor who has not logged anything yet', () => {
-    render(<MovieList movies={[]} collectionEmpty onAddClick={() => {}} />)
+    render(<MovieList movies={[]} collectionEmpty onAddClick={() => {}} onEdit={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Your watchlist is empty' })).toBeInTheDocument()
     expect(screen.getByText(/films you log will appear here/i)).toBeInTheDocument()
     expect(screen.queryByText('No movies match your search or filters.')).not.toBeInTheDocument()
@@ -187,7 +189,7 @@ describe('MovieList', () => {
 describe('MovieList add button', () => {
   it('sits in the list header and reports clicks', async () => {
     const onAddClick = vi.fn()
-    render(<MovieList movies={[]} collectionEmpty onAddClick={onAddClick} />)
+    render(<MovieList movies={[]} collectionEmpty onAddClick={onAddClick} onEdit={() => {}} />)
     await userEvent.click(screen.getByRole('button', { name: 'Add film' }))
     expect(onAddClick).toHaveBeenCalledTimes(1)
   })
@@ -195,7 +197,7 @@ describe('MovieList add button', () => {
 
 describe('MovieCard poster', () => {
   it('falls back to a placeholder when the poster fails', () => {
-    render(<MovieCard movie={makeMovie({ name: 'X', poster: 'https://broken.example/p.jpg' })} index={0} />)
+    render(<MovieCard movie={makeMovie({ name: 'X', poster: 'https://broken.example/p.jpg' })} index={0} onEdit={() => {}} />)
     const img = screen.getByAltText('X') as HTMLImageElement
     fireEvent.error(img)
     expect(img.src).toContain('placeholder')

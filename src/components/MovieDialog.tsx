@@ -1,23 +1,38 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useFilmSearch } from '../hooks/useFilmSearch'
+import { splitList as splitOmdbList } from '../lib/format'
 import { CANT_REMEMBER, LIMITS } from '../lib/validation'
 import { placeholderPoster } from '../lib/placeholder'
 import type { AddMovieResult } from '../services/addMovie'
+import type { DeleteMovieResult, UpdateMovieResult } from '../services/editMovie'
 import type { SearchResult } from '../services/omdb'
-import type { MovieFormField, MovieFormInput, ValidationError, WatchLocation } from '../types/movie'
+import type { Movie, MovieFormField, MovieFormInput, ValidationError, WatchLocation } from '../types/movie'
 import { fieldErrorMessage, submitErrorMessage } from './addMovieMessages'
 import { SearchIcon } from './icons'
+import { dataChip } from './MovieCard'
 import { Modal } from './Modal'
 import { MoodPicker } from './MoodPicker'
 import { PosterImage } from './PosterImage'
 import { StarRating } from './StarRating'
 
-interface AddMovieDialogProps {
+type MovieDialogProps = {
   /** IMDb ids already in the watchlist (marked in search results). */
   existingIds: string[]
-  onAdd: (input: MovieFormInput) => Promise<AddMovieResult>
   onClose: () => void
-}
+} & (
+  | { movie?: undefined; onAdd: (input: MovieFormInput) => Promise<AddMovieResult> }
+  | {
+      /** The film being edited — opens straight on the review with its saved values. */
+      movie: Movie
+      onSave: (input: MovieFormInput) => Promise<UpdateMovieResult>
+      onDelete: () => Promise<DeleteMovieResult>
+    }
+)
+
+const isAlone = (people: (string | number)[]) => people.length === 1 && String(people[0]) === '0'
+
+/** The film as shown in the dialog, for a movie already in the list. */
+const asResult = (m: Movie): SearchResult => ({ imdb_id: m.imdb_id, title: m.name, year: m.year, type: 'movie', poster: m.poster })
 
 const today = () => {
   const d = new Date()
@@ -104,7 +119,13 @@ function ResultRow({ result, owned, onPick }: { result: SearchResult; owned: boo
   )
 }
 
-export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogProps) {
+/**
+ * Add a film (search, then review) or edit one already in the list
+ * (opens on the review, prefilled, with a Delete option).
+ */
+export function MovieDialog(props: MovieDialogProps) {
+  const { existingIds, onClose } = props
+  const editing = props.movie
   const ids = {
     search: useId(),
     film: useId(),
@@ -114,20 +135,23 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
     withWhom: useId(),
     moods: useId(),
     notes: useId(),
+    alone: useId(),
   }
 
-  // Step 1: which film
+  // Step 1: which film (fixed when editing)
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<SearchResult | null>(null)
-  // Step 2: the review
-  const [rating, setRating] = useState('')
-  const [watchDate, setWatchDate] = useState('')
-  const [cantRemember, setCantRemember] = useState(false)
-  const [rewatch, setRewatch] = useState('')
-  const [location, setLocation] = useState<WatchLocation>(0)
-  const [watchedWith, setWatchedWith] = useState('')
-  const [moods, setMoods] = useState<string[]>([])
-  const [notes, setNotes] = useState('')
+  const [selected, setSelected] = useState<SearchResult | null>(editing ? asResult(editing) : null)
+  // Step 2: the review — prefilled from the saved film when editing
+  const [rating, setRating] = useState(editing?.personal_rating ? String(editing.personal_rating) : '')
+  const [cantRemember, setCantRemember] = useState(editing?.watch_date === CANT_REMEMBER)
+  const [watchDate, setWatchDate] = useState(editing && editing.watch_date !== CANT_REMEMBER ? editing.watch_date : '')
+  const [rewatch, setRewatch] = useState(editing?.rewatch_count ? String(editing.rewatch_count) : '')
+  const [location, setLocation] = useState<WatchLocation>(editing?.watch_location ?? 0)
+  const [alone, setAlone] = useState(editing ? isAlone(editing.watched_with) : false)
+  const [watchedWith, setWatchedWith] = useState(editing && !isAlone(editing.watched_with) ? editing.watched_with.join(', ') : '')
+  const [moods, setMoods] = useState<string[]>(editing ? [...editing.mood_labels] : [])
+  const [notes, setNotes] = useState(editing?.comments ?? '')
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   const [errors, setErrors] = useState<Partial<Record<MovieFormField, ValidationError>>>({})
   const [submitError, setSubmitError] = useState<string>()
@@ -173,16 +197,17 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
     setPending(true)
     setSubmitError(undefined)
 
-    const result = await onAdd({
+    const input: MovieFormInput = {
       imdb: selected?.imdb_id ?? '',
       personal_rating: rating,
       watch_date: cantRemember ? CANT_REMEMBER : watchDate,
       rewatch_count: rewatch,
       comments: notes,
       mood_labels: moods,
-      watched_with: splitList(watchedWith),
+      watched_with: alone ? ['0'] : splitList(watchedWith),
       watch_location: location,
-    })
+    }
+    const result = props.movie ? await props.onSave(input) : await props.onAdd(input)
 
     submitting.current = false
     if (result.ok) return onClose()
@@ -194,8 +219,46 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
     }
   }
 
-  const footer = (
+  async function confirmDelete() {
+    if (!props.movie || submitting.current) return
+    submitting.current = true
+    setPending(true)
+    setSubmitError(undefined)
+    const result = await props.onDelete()
+    submitting.current = false
+    if (result.ok) return onClose()
+    setPending(false)
+    setConfirmingDelete(false)
+    setSubmitError(submitErrorMessage(result))
+  }
+
+  const deleteButton = 'cursor-pointer rounded-full px-4 py-2 text-[0.8rem] font-semibold transition-all disabled:cursor-default disabled:opacity-60'
+  const footer = confirmingDelete && editing ? (
     <>
+      <p className="mr-auto self-center text-[0.84rem] text-ink">{`Delete "${editing.name}" from your watchlist?`}</p>
+      <button type="button" onClick={() => setConfirmingDelete(false)} disabled={pending} className={pillButton}>
+        Keep it
+      </button>
+      <button
+        type="button"
+        onClick={() => void confirmDelete()}
+        disabled={pending}
+        className={`${deleteButton} border border-[rgba(216,120,144,0.6)] bg-[rgba(184,88,112,0.22)] text-[#f0b4c2] hover:bg-[rgba(184,88,112,0.32)]`}
+      >
+        {pending ? 'Deleting...' : 'Delete film'}
+      </button>
+    </>
+  ) : (
+    <>
+      {editing && (
+        <button
+          type="button"
+          onClick={() => setConfirmingDelete(true)}
+          className={`${deleteButton} mr-auto -ml-2 text-[#d87890] hover:bg-[rgba(184,88,112,0.1)]`}
+        >
+          Delete
+        </button>
+      )}
       <button type="button" onClick={onClose} className={pillButton}>
         Cancel
       </button>
@@ -206,7 +269,7 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
           disabled={pending}
           className="cursor-pointer rounded-full border border-[rgba(196,148,58,0.5)] bg-[linear-gradient(135deg,#c4943a,#b07030)] px-5 py-2 text-[0.8rem] font-bold text-[#0b0d18] transition-all hover:brightness-110 disabled:cursor-default disabled:opacity-60"
         >
-          {pending ? 'Adding...' : 'Add to watchlist'}
+          {editing ? (pending ? 'Saving...' : 'Save changes') : pending ? 'Adding...' : 'Add to watchlist'}
         </button>
       )}
     </>
@@ -220,7 +283,13 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
   )
 
   return (
-    <Modal title="Add a film" subtitle={subtitle} width="max-w-[960px]" onClose={onClose} footer={footer}>
+    <Modal
+      title={editing ? 'Edit film' : 'Add a film'}
+      subtitle={editing ? undefined : subtitle}
+      width="max-w-[960px]"
+      onClose={onClose}
+      footer={footer}
+    >
       {!selected ? (
         /* ---------------- Step 1: find the film ---------------- */
         <div>
@@ -280,15 +349,41 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
               <p className="mt-0.5 text-[0.78rem] text-ink-secondary">
                 {selected.year}
                 {selected.type === 'series' && ' · Series'}
+                {editing && editing.runtime !== 'N/A' && ` · ${editing.runtime}`}
               </p>
               {message('imdb') && <p className={errorText}>{message('imdb')}</p>}
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="mt-3 cursor-pointer rounded-full border border-line-medium px-3.5 py-1.5 text-[0.72rem] font-semibold text-ink-secondary transition-all hover:text-gold"
-              >
-                Change film
-              </button>
+              {editing ? (
+                <>
+                  {splitOmdbList(editing.genre).length > 0 && (
+                    <div className="mt-4">
+                      <p className={labelText}>Genre · from IMDb</p>
+                      <ul aria-label="Genres" className="flex flex-wrap gap-1">
+                        {splitOmdbList(editing.genre).map((g) => (
+                          <li key={g} className={dataChip}>
+                            {g}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <a
+                    href={editing.imdb_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-block text-[0.76rem] font-semibold text-ink-secondary underline decoration-line-medium underline-offset-4 transition-all hover:text-gold hover:decoration-gold"
+                  >
+                    View on IMDb
+                  </a>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="mt-3 cursor-pointer rounded-full border border-line-medium px-3.5 py-1.5 text-[0.72rem] font-semibold text-ink-secondary transition-all hover:text-gold"
+                >
+                  Change film
+                </button>
+              )}
             </div>
           </div>
 
@@ -318,6 +413,7 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
                   <input
                     ref={ratingInput}
                     id={ids.rating}
+                    data-autofocus={editing ? true : undefined}
                     type="text"
                     inputMode="decimal"
                     value={rating}
@@ -411,14 +507,26 @@ export function AddMovieDialog({ existingIds, onAdd, onClose }: AddMovieDialogPr
             </div>
 
             <div className="grid grid-cols-2 gap-4 max-phone:grid-cols-1">
-              <Field label="Watched with" id={ids.withWhom} hint="Separate names with commas.">
+              <Field label="Watched with" id={ids.withWhom}>
                 <input
                   id={ids.withWhom}
                   type="text"
                   value={watchedWith}
+                  disabled={alone}
+                  placeholder="Separate names with commas"
                   onChange={(e) => setWatchedWith(e.target.value)}
                   className={`${input} w-full`}
                 />
+                <label htmlFor={ids.alone} className="mt-2 flex cursor-pointer items-center gap-2 text-[0.76rem] text-ink-secondary">
+                  <input
+                    id={ids.alone}
+                    type="checkbox"
+                    checked={alone}
+                    onChange={(e) => setAlone(e.target.checked)}
+                    className="size-3.5 accent-gold"
+                  />
+                  Watched alone
+                </label>
               </Field>
               <Field label="Moods" id={ids.moods} error={message('mood_labels')} hint="How did it feel? Up to 5.">
                 <MoodPicker
