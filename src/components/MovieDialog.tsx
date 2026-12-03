@@ -311,7 +311,7 @@ export function MovieDialog(props: MovieDialogProps) {
             />
           </div>
           <div
-            className="mt-3 h-[min(420px,calc(100vh-360px))] min-h-[200px] overflow-y-auto rounded-sm border border-line-subtle bg-deep/40 p-1.5 max-phone:h-auto max-phone:max-h-[60vh]"
+            className="mt-3 h-[min(420px,calc(100vh-380px))] min-h-[200px] overflow-y-auto rounded-sm border border-line-subtle bg-deep/40 p-1.5 max-phone:h-auto max-phone:max-h-[60vh]"
             aria-live="polite"
           >
             {search.kind === 'results' ? (

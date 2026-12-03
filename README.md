@@ -45,7 +45,7 @@ Every visitor starts with an empty watchlist. There are no accounts: each list i
 | UI | [React 19](https://react.dev/) + TypeScript |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com/) — design tokens in `src/index.css` (`@theme`) |
 | Build | [Vite](https://vite.dev/) |
-| Tests | [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) |
+| Tests | [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), [MSW](https://mswjs.io/), [Puppeteer](https://pptr.dev/) — see `docs/testing/add-movie.md` |
 | Movie data | [OMDb API](https://www.omdbapi.com/) — free tier, key in `.env.local` |
 | Watchlists | Browser `localStorage` (key `filmlog:movies`) |
 | Hosting | Any static host (GitHub Pages, Netlify, Vercel, …) |
@@ -90,6 +90,8 @@ Restart `npm run dev` afterwards. Without a key the app runs in demo mode with p
 | `npm run preview` | Serve the built `dist/` locally |
 | `npm test` | Run the test suite once |
 | `npm run test:watch` | Run tests in watch mode |
+| `npm run test:coverage` | Run the tests with a coverage report (in `coverage/`) |
+| `npm run test:e2e` | Build the site with a fake API key and run the Puppeteer end-to-end tests in Chrome |
 | `npm run lint` | Lint the project with ESLint |
 
 ### 3. Deploy (free)

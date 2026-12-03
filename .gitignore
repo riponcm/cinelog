@@ -8,3 +8,5 @@ dist/
 *.tsbuildinfo
 .vite/
 coverage/
+dist-e2e/
+e2e/artifacts/
