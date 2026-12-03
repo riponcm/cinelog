@@ -155,7 +155,9 @@ export const dialogIsOpen = (page: Page) => page.evaluate(() => document.querySe
 
 /** Where the dialog sits on screen and whether its overlay has to scroll. */
 export const dialogFit = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    // The web fonts swap in when they arrive; measure the final layout, not the fallback one.
+    await document.fonts.ready
     const dialog = document.querySelector('[role=dialog]')!
     const overlay = dialog.parentElement!
     return {

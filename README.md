@@ -4,6 +4,7 @@
 
 <div align="center">
 
+[![CI](https://github.com/leafs2/filmlog-tdd/actions/workflows/ci.yml/badge.svg)](https://github.com/leafs2/filmlog-tdd/actions/workflows/ci.yml)
 [![Powered by OMDb](https://img.shields.io/badge/API-OMDb-4a6fa5?style=flat-square)](https://www.omdbapi.com/)
 [![React](https://img.shields.io/badge/Stack-React%20%2B%20Tailwind-0f1222?style=flat-square&logo=react&logoColor=61dafb)](https://react.dev/)
 [![Static Site](https://img.shields.io/badge/Hosting-Static-2d6a4f?style=flat-square)](https://github.com/leafs2/filmlog-tdd)
@@ -93,6 +94,8 @@ Restart `npm run dev` afterwards. Without a key the app runs in demo mode with p
 | `npm run test:coverage` | Run the tests with a coverage report (in `coverage/`) |
 | `npm run test:e2e` | Build the site with a fake API key and run the Puppeteer end-to-end tests in Chrome |
 | `npm run lint` | Lint the project with ESLint |
+
+Every push runs the same checks on GitHub Actions (`.github/workflows/ci.yml`): lint, type check, unit and integration tests with a coverage floor, build, and the E2E tests. The coverage report and screenshots of failed E2E tests are kept as downloadable artifacts of each run.
 
 ### 3. Deploy (free)
 

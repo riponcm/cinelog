@@ -791,7 +791,7 @@ npm run test:e2e
 ```
 
 - **假的 API key**：以環境變數傳入，Vite 的優先順序高於 `.env`，所以開發者電腦上的真 key 不會進入測試用的 build。
-- **用無障礙名稱找元素**（`::-p-aria(...)`），與整合測試的 Testing Library 寫法一致；表單欄位則依 `<label>` 的文字尋找（原因見 3.5.4）。
+- **用無障礙名稱找元素**（`::-p-aria(...)`），與整合測試的 Testing Library 寫法一致；表單欄位則依 `<label>` 的文字尋找（原因見 3.5.3）。
 - 和單元／整合測試分開執行（`npm test` 不會跑 E2E），因為需要先 build，速度較慢（約 30 秒）。
 
 #### 3.5.2 E2E 測試案例
@@ -861,7 +861,126 @@ E2E 結束時一直出現「something prevents 2 Vite servers from exiting」，
 
 ### Commit 6 — CI（GitHub Actions）
 
-*（待完成）*
+**目的**：讓前面五個 commit 建立的所有測試在每次 push 時自動執行。只要有任何一項失敗，該次 commit 就會在 GitHub 上標成紅色。這次只做 CI，不做自動部署（CD）。
+
+#### 3.6.1 流程
+
+`.github/workflows/ci.yml` 有兩個平行執行的 job：
+
+```
+push（任何分支）／ 對 main 的 pull request
+  ├─ checks：安裝 → Lint → 型別檢查 → 單元＋整合測試（含覆蓋率門檻）→ Build
+  │           └─ 上傳覆蓋率報告（coverage-report）
+  └─ e2e：   安裝（含 Chrome，有快取）→ E2E 測試
+              └─ 失敗時上傳截圖（e2e-screenshots）
+```
+
+- **步驟由快到慢排列**：Lint 和型別檢查只要幾秒，先失敗就不必再等 20 秒的測試。
+- **兩個 job 平行執行**：E2E 需要下載 Chrome 並 build，所以獨立成一個 job，總時間取兩者中較長的一個。
+- **`checks` 不下載 Chrome**（`PUPPETEER_SKIP_DOWNLOAD`），E2E 的 Chrome 以 `package-lock.json` 為 key 做快取。
+- **同一分支連續 push** 時，會取消還在執行的舊 run。
+- **權限最小化**：workflow 只有讀取 repo 的權限（`contents: read`）。
+- **不需要任何密鑰**：單元與整合測試用 MSW，E2E 用假 key 並在瀏覽器內攔截請求，所以 CI 不需要設定 OMDb key，也不會消耗額度。
+
+#### 3.6.2 新增的品質門檻：覆蓋率下限
+
+`vite.config.ts` 設定了覆蓋率下限，低於下限時 `npm run test:coverage` 會失敗：
+
+| 指標 | 目前 | 下限 |
+|---|---|---|
+| Statements | 98.72% | 95% |
+| Branches | 95.63% | 90% |
+| Functions | 98.53% | 95% |
+| Lines | 99.21% | 95% |
+
+- **覆蓋範圍改成 `src/` 下所有原始碼**：原本只計算被測試 import 到的檔案，所以「完全沒有測試的新檔案」不會拉低數字。改了之後，這類檔案也會算進去（測試檔、測試工具、`main.tsx`、型別定義除外）。
+- 下限比目前低幾個百分點，用來攔下「新增大量程式碼卻沒寫測試」的情況，不會因為一兩行沒測到就失敗。
+
+#### 3.6.3 驗證 CI 本身：在乾淨的環境中執行
+
+CI 設定檔本身也是程式，也可能寫錯。由於 workflow 要在分支 push 後才會在 GitHub 上執行，所以先在本機模擬：
+
+1. **乾淨的副本**：只複製 git 會追蹤的檔案（`git ls-files`），所以沒有 `.env`、`node_modules`、`coverage` 等本機才有的東西，和 GitHub runner 拿到的內容一樣。
+2. **照 workflow 執行**：寫一個小腳本讀取 `ci.yml`，依序執行每個 `run:` 步驟，遇到失敗就停止，和 runner 的行為相同。
+
+結果 `checks` 的 5 個步驟全部通過。**沒有 `.env` 也能通過**，代表沒有任何測試依賴開發者的真 key。
+
+**這個過程發現了一個問題**：在乾淨副本中，ESLint 會檢查 `coverage/` 資料夾裡自動產生的 HTML 報告程式碼，並出現 4 個警告。原因是 `eslint.config.js` 只忽略了 `dist`。本機平常不容易遇到，因為 coverage 資料夾不一定存在。修正方式是把 `dist-e2e`、`coverage` 加入忽略清單。
+
+#### 3.6.4 CI 的變異測試：故意植入錯誤，確認會被擋下
+
+CI 的價值在於「壞掉時會失敗」，所以這次的變異測試對象是 CI 本身。做法是每次植入一種錯誤，然後執行完整的 `checks` 流程：
+
+| 編號 | 植入的錯誤 | 預期由哪一步擋下 | 結果 |
+|---|---|---|---|
+| G1 | 一個沒有使用的變數 | Lint | Lint 失敗，後續步驟未執行 |
+| G2 | 型別錯誤（ESLint 看不出來） | 型別檢查 | `TS2322`，型別檢查失敗 |
+| G3 | 評分上限從 10 改成 11 | 單元＋整合測試 | FLOW-7、EDIT-5 等測試失敗 |
+| G4 | 新增 40 行沒有測試的程式碼 | 覆蓋率下限 | Lines 93.2%、Branches 84.29%，低於下限而失敗 |
+| G5 | 入口檔 import 一個不存在的 CSS | Build | 只有 Build 失敗 |
+
+**5 個錯誤都在預期的步驟被擋下**，而且每一步都是必要的：
+
+- G2 通過了 Lint，只有型別檢查擋得下。
+- G4 的測試全部通過，只有覆蓋率下限擋得下。
+- G5 連測試都全部通過，因為測試不會載入 `main.tsx`，只有 Build 擋得下。
+
+#### 3.6.5 在 Linux 上執行 E2E：發現 macOS 上看不到的兩個問題
+
+GitHub 的 runner 是 Linux x86_64，開發用的是 macOS。為了在 push 之前先確認 E2E 在 Linux 上也能通過，我用 Docker 開了一個 Linux x86_64 容器（Debian 12 ＋ Node 22），在裡面重跑一次 E2E。
+
+**第一次執行：0 個測試執行，卡在「預覽伺服器沒有啟動」。**
+
+由於 `server.ts` 把伺服器的輸出全部丟掉，錯誤訊息看不出原因，所以先在容器裡手動排查：
+
+| 檢查 | 結果 |
+|---|---|
+| 手動啟動 `vite preview` | 3 秒內啟動 |
+| `curl http://localhost:4178/` | 200 |
+| Node 的 `fetch('http://localhost:4178/')` | **ECONNREFUSED** |
+
+- **原因**：容器裡的 `localhost` 同時對應到 `127.0.0.1` 和 `::1`。Vite 只監聽其中一個，Node 的 `fetch` 卻連到另一個。curl 會兩個都試，所以看起來正常。
+- **修正**：伺服器與測試都明確使用 `127.0.0.1`，在所有作業系統上的行為一致。
+
+**同一次失敗還暴露了第二個問題：啟動失敗時伺服器沒被關掉。**
+
+setup 中途拋出錯誤時，Vitest 不會執行 teardown，背景的預覽伺服器就一直殘留，接著出現「something prevents 2 Vite servers from exiting」，又多等了 10 秒。
+
+**修正 `server.ts` 時，又發現了第三個問題。** 為了測試「啟動失敗」的路徑，我先讓另一個程式佔用 4178 port，結果 E2E 不但沒失敗，還開始執行並逐一逾時：
+
+- Vite 因為 `--strictPort` 直接結束了，但佔用 port 的那個程式也會回應 200，`waitUntilUp` 就把它當成我們的伺服器。
+- 如果開發者電腦上剛好有別的服務佔用這個 port，E2E 就會對著錯的網站測試。
+
+最終版 `server.ts` 的處理方式：
+
+| 情境 | 修正前 | 修正後 |
+|---|---|---|
+| `localhost` 對應到兩個位址 | 一直等到逾時 | 明確使用 `127.0.0.1` |
+| 啟動失敗 | 伺服器殘留，多等 10 秒 | 先關閉伺服器，再回報錯誤 |
+| 錯誤訊息 | 只有「did not start」 | 附上 Vite 的輸出（例如「Port 4178 is already in use」） |
+| port 被其他程式佔用 | 對著錯的網站測試，14 個逾時 | Vite 一結束就立刻失敗；也會確認回應的確實是 FilmLog 頁面 |
+
+再次在 Linux 容器執行：**14 個測試全部通過**（約 67 秒，因為是在 Apple Silicon 上模擬 x86，所以比較慢）。佔用 port 的情境，現在會在幾秒內失敗並顯示原因，也沒有殘留程序。
+
+**另一項預防措施：等字型載入完成再量版面。** 網站的字型從 Google Fonts 載入（`display=swap`）：字型還沒到時先用備用字型排版，到了之後再換。CI 的網路速度和本機不同，如果在字型替換之前量測，對話框的高度就會不同。E2E-7、8 的 1366 × 768 只剩 20px 的緩衝，所以 `dialogFit` 改成先等 `document.fonts.ready` 再量測。
+
+#### 3.6.6 修改的檔案
+
+- 新增 `.github/workflows/ci.yml`
+- `vite.config.ts`：覆蓋率範圍與下限
+- `eslint.config.js`：忽略自動產生的 `coverage/`、`dist-e2e/`
+- `e2e/setup/server.ts`：改用 `127.0.0.1`、啟動失敗時關閉伺服器並附上輸出、偵測 port 被佔用
+- `e2e/support.ts`：量測版面前先等網頁字型載入
+- README：CI 徽章與說明
+
+#### 3.6.7 結果摘要
+
+- CI 分成兩個平行的 job：`checks`（Lint、型別、361 個單元與整合測試、覆蓋率下限、Build）與 `e2e`（14 個 Puppeteer 測試）
+- 在乾淨副本中照 workflow 執行，全部通過，不需要 `.env`
+- CI 變異測試 G1～G5：5 個植入的錯誤都在預期的步驟被擋下
+- Linux 容器中 E2E 14 個全部通過
+- 過程中發現並修正 3 個測試基礎設施的問題：ESLint 檢查了自動產生的檔案、`localhost` 的 IPv4/IPv6 不一致、伺服器啟動失敗的處理
+- **待確認**：workflow 要在分支 push 到 GitHub 之後才會實際執行。到時在 repo 的 Actions 頁面可以看到每次 run 的結果，以及可下載的覆蓋率報告
 
 ---
 
@@ -903,4 +1022,7 @@ E2E 結束時一直出現「something prevents 2 Vite servers from exiting」，
 | 編輯或刪除時與其他分頁衝突 | EDIT-6、DEL-3、EDIT-INT-11；變異 Z2 | 已完成（Commit 4） |
 | 誤刪電影 | 刪除前確認（EDIT-INT-12）；變異 Z11 | 已完成（Commit 4） |
 | 類型與心情標籤混淆 | 外觀區分＋EDIT-INT-2、16；變異 Z14 | 已完成（Commit 4） |
+| 修改後忘記跑測試，壞掉的程式進入 main | CI（每次 push 自動執行）；變異 G1～G5 | 已完成（Commit 6） |
+| 新程式碼沒有寫測試 | 覆蓋率下限；變異 G4 | 已完成（Commit 6） |
+| 只在開發者電腦上能通過（依賴 `.env`、作業系統或字型） | 乾淨副本模擬、Linux 容器執行 E2E | 已完成（Commit 6） |
 | 心得欄輸入 HTML 被執行（XSS） | `MovieCard` 既有測試（React 自動跳脫） | 已完成（既有） |
